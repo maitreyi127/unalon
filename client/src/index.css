@@ -1,0 +1,132 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Roboto:wght@300;400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+
+:root {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(0, 0%, 0%);
+  --muted: hsl(0, 0%, 96%);
+  --muted-foreground: hsl(0, 0%, 53%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(0, 0%, 0%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(0, 0%, 0%);
+  --border: hsl(0, 0%, 73%);
+  --input: hsl(0, 0%, 90%);
+  --primary: hsl(0, 0%, 0%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(0, 0%, 96%);
+  --secondary-foreground: hsl(0, 0%, 0%);
+  --accent: hsl(0, 0%, 96%);
+  --accent-foreground: hsl(0, 0%, 0%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(0, 0%, 0%);
+  --radius: 1rem;
+}
+
+.dark {
+  --background: hsl(0, 0%, 0%);
+  --foreground: hsl(0, 0%, 100%);
+  --muted: hsl(0, 0%, 15%);
+  --muted-foreground: hsl(0, 0%, 65%);
+  --popover: hsl(0, 0%, 0%);
+  --popover-foreground: hsl(0, 0%, 100%);
+  --card: hsl(0, 0%, 0%);
+  --card-foreground: hsl(0, 0%, 100%);
+  --border: hsl(0, 0%, 27%);
+  --input: hsl(0, 0%, 15%);
+  --primary: hsl(0, 0%, 100%);
+  --primary-foreground: hsl(0, 0%, 0%);
+  --secondary: hsl(0, 0%, 15%);
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --accent: hsl(0, 0%, 15%);
+  --accent-foreground: hsl(0, 0%, 100%);
+  --destructive: hsl(0, 62%, 30%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(0, 0%, 83%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+    font-family: 'Roboto', 'Plus Jakarta Sans', sans-serif;
+  }
+}
+
+/* Custom styles for Unalon */
+.unalon-logo {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+}
+
+.material-icons {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.button-effect {
+  transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+}
+
+.button-effect:hover {
+  opacity: 0.8;
+}
+
+.button-effect:active {
+  opacity: 0.6;
+  transform: scale(0.98);
+}
+
+/* Unalon color palette */
+.bg-unalon-50 { background-color: hsl(0, 0%, 100%); }
+.bg-unalon-100 { background-color: hsl(0, 0%, 100%); }
+.bg-unalon-200 { background-color: hsl(0, 0%, 96%); }
+.bg-unalon-300 { background-color: hsl(0, 0%, 73%); }
+.bg-unalon-400 { background-color: hsl(0, 0%, 53%); }
+.bg-unalon-500 { background-color: hsl(0, 0%, 0%); }
+.bg-unalon-600 { background-color: hsl(0, 0%, 0%); }
+.bg-unalon-700 { background-color: hsl(0, 0%, 0%); }
+.bg-unalon-800 { background-color: hsl(0, 0%, 0%); }
+.bg-unalon-900 { background-color: hsl(0, 0%, 0%); }
+
+.text-unalon-50 { color: hsl(0, 0%, 100%); }
+.text-unalon-100 { color: hsl(0, 0%, 100%); }
+.text-unalon-200 { color: hsl(0, 0%, 96%); }
+.text-unalon-300 { color: hsl(0, 0%, 73%); }
+.text-unalon-400 { color: hsl(0, 0%, 53%); }
+.text-unalon-500 { color: hsl(0, 0%, 0%); }
+.text-unalon-600 { color: hsl(0, 0%, 0%); }
+.text-unalon-700 { color: hsl(0, 0%, 0%); }
+.text-unalon-800 { color: hsl(0, 0%, 0%); }
+.text-unalon-900 { color: hsl(0, 0%, 0%); }
+
+.border-unalon-300 { border-color: hsl(0, 0%, 73%); }
+.border-unalon-900 { border-color: hsl(0, 0%, 0%); }
