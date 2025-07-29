@@ -105,28 +105,50 @@
   transform: scale(0.98);
 }
 
-/* Unalon color palette */
-.bg-unalon-50 { background-color: hsl(0, 0%, 100%); }
-.bg-unalon-100 { background-color: hsl(0, 0%, 100%); }
-.bg-unalon-200 { background-color: hsl(0, 0%, 96%); }
-.bg-unalon-300 { background-color: hsl(0, 0%, 73%); }
-.bg-unalon-400 { background-color: hsl(0, 0%, 53%); }
-.bg-unalon-500 { background-color: hsl(0, 0%, 0%); }
-.bg-unalon-600 { background-color: hsl(0, 0%, 0%); }
-.bg-unalon-700 { background-color: hsl(0, 0%, 0%); }
-.bg-unalon-800 { background-color: hsl(0, 0%, 0%); }
-.bg-unalon-900 { background-color: hsl(0, 0%, 0%); }
+/* Unalon color palette - Modern vibrant scheme */
+/* Primary: Deep ocean blue */
+.bg-unalon-50 { background-color: hsl(210, 100%, 98%); }
+.bg-unalon-100 { background-color: hsl(210, 100%, 95%); }
+.bg-unalon-200 { background-color: hsl(210, 75%, 90%); }
+.bg-unalon-300 { background-color: hsl(210, 55%, 75%); }
+.bg-unalon-400 { background-color: hsl(210, 45%, 60%); }
+.bg-unalon-500 { background-color: hsl(210, 55%, 45%); }
+.bg-unalon-600 { background-color: hsl(210, 65%, 35%); }
+.bg-unalon-700 { background-color: hsl(210, 75%, 25%); }
+.bg-unalon-800 { background-color: hsl(210, 85%, 15%); }
+.bg-unalon-900 { background-color: hsl(210, 95%, 8%); }
 
-.text-unalon-50 { color: hsl(0, 0%, 100%); }
-.text-unalon-100 { color: hsl(0, 0%, 100%); }
-.text-unalon-200 { color: hsl(0, 0%, 96%); }
-.text-unalon-300 { color: hsl(0, 0%, 73%); }
-.text-unalon-400 { color: hsl(0, 0%, 53%); }
-.text-unalon-500 { color: hsl(0, 0%, 0%); }
-.text-unalon-600 { color: hsl(0, 0%, 0%); }
-.text-unalon-700 { color: hsl(0, 0%, 0%); }
-.text-unalon-800 { color: hsl(0, 0%, 0%); }
-.text-unalon-900 { color: hsl(0, 0%, 0%); }
+/* Accent: Warm coral */
+.bg-unalon-accent-50 { background-color: hsl(15, 100%, 96%); }
+.bg-unalon-accent-100 { background-color: hsl(15, 85%, 90%); }
+.bg-unalon-accent-200 { background-color: hsl(15, 75%, 80%); }
+.bg-unalon-accent-300 { background-color: hsl(15, 70%, 65%); }
+.bg-unalon-accent-400 { background-color: hsl(15, 75%, 55%); }
+.bg-unalon-accent-500 { background-color: hsl(15, 80%, 45%); }
+.bg-unalon-accent-600 { background-color: hsl(15, 85%, 35%); }
 
-.border-unalon-300 { border-color: hsl(0, 0%, 73%); }
-.border-unalon-900 { border-color: hsl(0, 0%, 0%); }
+/* Text colors */
+.text-unalon-50 { color: hsl(210, 100%, 98%); }
+.text-unalon-100 { color: hsl(210, 100%, 95%); }
+.text-unalon-200 { color: hsl(210, 75%, 90%); }
+.text-unalon-300 { color: hsl(210, 55%, 75%); }
+.text-unalon-400 { color: hsl(210, 45%, 60%); }
+.text-unalon-500 { color: hsl(210, 55%, 45%); }
+.text-unalon-600 { color: hsl(210, 65%, 35%); }
+.text-unalon-700 { color: hsl(210, 75%, 25%); }
+.text-unalon-800 { color: hsl(210, 85%, 15%); }
+.text-unalon-900 { color: hsl(210, 95%, 8%); }
+
+.text-unalon-accent-50 { color: hsl(15, 100%, 96%); }
+.text-unalon-accent-100 { color: hsl(15, 85%, 90%); }
+.text-unalon-accent-200 { color: hsl(15, 75%, 80%); }
+.text-unalon-accent-300 { color: hsl(15, 70%, 65%); }
+.text-unalon-accent-400 { color: hsl(15, 75%, 55%); }
+.text-unalon-accent-500 { color: hsl(15, 80%, 45%); }
+.text-unalon-accent-600 { color: hsl(15, 85%, 35%); }
+
+/* Border colors */
+.border-unalon-100 { border-color: hsl(210, 100%, 95%); }
+.border-unalon-200 { border-color: hsl(210, 75%, 90%); }
+.border-unalon-300 { border-color: hsl(210, 55%, 75%); }
+.border-unalon-400 { border-color: hsl(210, 45%, 60%); }
