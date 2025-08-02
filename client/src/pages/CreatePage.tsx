@@ -18,6 +18,8 @@ export default function CreatePage() {
     location: '',
     vibes: [] as string[],
     image: '',
+    visibility: 'public' as 'public' | 'private',
+    acceptanceMode: 'manual' as 'manual' | 'auto',
   });
   
   const [showImageOptions, setShowImageOptions] = useState(false);
@@ -28,11 +30,7 @@ export default function CreatePage() {
 
   const createActivityMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await apiRequest('POST', '/api/activities', {
-        ...data,
-        datetime: new Date(data.datetime).toISOString(),
-        maxParticipants: parseInt(data.maxParticipants),
-      });
+      const response = await apiRequest('POST', '/api/activities', data);
       return await response.json();
     },
     onSuccess: () => {
@@ -59,7 +57,13 @@ export default function CreatePage() {
       return;
     }
 
-    createActivityMutation.mutate(formData);
+    const submitData = {
+      ...formData,
+      maxParticipants: parseInt(formData.maxParticipants),
+      datetime: new Date(formData.datetime).toISOString(),
+    };
+
+    createActivityMutation.mutate(submitData);
   };
 
   const toggleVibe = (vibe: string) => {
@@ -326,6 +330,30 @@ export default function CreatePage() {
             </div>
           )}
 
+          {/* Location Map Display */}
+          {formData.location && (
+            <div className="max-w-[480px] mx-auto px-4 pb-4">
+              <div className="bg-unalon-100 rounded-xl p-4 border border-unalon-300">
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="material-icons text-unalon-600">location_on</span>
+                  <h4 className="font-semibold text-unalon-800">Location Preview</h4>
+                </div>
+                <div className="bg-white rounded-lg p-4 border border-unalon-200">
+                  <div className="w-full h-32 bg-gradient-to-br from-blue-100 to-green-100 rounded-lg relative overflow-hidden">
+                    <div className="absolute inset-0 bg-grid-pattern opacity-20"></div>
+                    <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                      <div className="w-6 h-6 bg-red-500 rounded-full border-2 border-white shadow-lg"></div>
+                    </div>
+                    <div className="absolute bottom-2 left-2 bg-black bg-opacity-50 text-white text-xs px-2 py-1 rounded">
+                      {formData.location}
+                    </div>
+                  </div>
+                  <p className="text-sm text-unalon-600 mt-2 text-center">📍 {formData.location}</p>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Vibe */}
           <h3 className="text-unalon-900 text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4 max-w-[480px] mx-auto">
             Vibe
@@ -345,6 +373,75 @@ export default function CreatePage() {
               </button>
             ))}
           </div>
+
+          {/* Visibility Options */}
+          <h3 className="text-unalon-900 text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4 max-w-[480px] mx-auto">
+            Visibility
+          </h3>
+          <div className="flex max-w-[480px] mx-auto px-4 pb-4 gap-3">
+            <button
+              onClick={() => setFormData(prev => ({ ...prev, visibility: 'public' }))}
+              className={`flex-1 py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 ${
+                formData.visibility === 'public'
+                  ? 'bg-unalon-900 text-white'
+                  : 'bg-unalon-200 text-unalon-800 hover:bg-unalon-300'
+              }`}
+            >
+              <span className="material-icons text-sm">public</span>
+              <span className="font-medium">Public</span>
+            </button>
+            <button
+              onClick={() => setFormData(prev => ({ ...prev, visibility: 'private' }))}
+              className={`flex-1 py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 ${
+                formData.visibility === 'private'
+                  ? 'bg-unalon-900 text-white'
+                  : 'bg-unalon-200 text-unalon-800 hover:bg-unalon-300'
+              }`}
+            >
+              <span className="material-icons text-sm">lock</span>
+              <span className="font-medium">Private</span>
+            </button>
+          </div>
+
+          {/* Request Acceptance */}
+          <h3 className="text-unalon-900 text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4 max-w-[480px] mx-auto">
+            Request Acceptance
+          </h3>
+          <div className="flex max-w-[480px] mx-auto px-4 pb-4 gap-3">
+            <button
+              onClick={() => setFormData(prev => ({ ...prev, acceptanceMode: 'manual' }))}
+              className={`flex-1 py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 ${
+                formData.acceptanceMode === 'manual'
+                  ? 'bg-unalon-900 text-white'
+                  : 'bg-unalon-200 text-unalon-800 hover:bg-unalon-300'
+              }`}
+            >
+              <span className="material-icons text-sm">how_to_reg</span>
+              <span className="font-medium">Manual</span>
+            </button>
+            <button
+              onClick={() => setFormData(prev => ({ ...prev, acceptanceMode: 'auto' }))}
+              className={`flex-1 py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 ${
+                formData.acceptanceMode === 'auto'
+                  ? 'bg-unalon-900 text-white'
+                  : 'bg-unalon-200 text-unalon-800 hover:bg-unalon-300'
+              }`}
+            >
+              <span className="material-icons text-sm">done_all</span>
+              <span className="font-medium">Auto-accept first {formData.maxParticipants || 'X'}</span>
+            </button>
+          </div>
+
+          {formData.acceptanceMode === 'auto' && (
+            <div className="max-w-[480px] mx-auto px-4 pb-4">
+              <div className="bg-unalon-100 rounded-xl p-3 border border-unalon-300">
+                <p className="text-sm text-unalon-700 text-center">
+                  <span className="material-icons text-sm mr-1">info</span>
+                  The first {formData.maxParticipants || 'X'} people to request will be automatically accepted
+                </p>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Create Button */}
