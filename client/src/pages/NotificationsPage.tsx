@@ -90,15 +90,52 @@ export default function NotificationsPage() {
     }
   };
 
+  const handleNotificationAction = (notificationId: string, action: string) => {
+    // Show feedback for the action
+    console.log(`${action} action for notification ${notificationId}`);
+    
+    // Here you would typically make an API call to handle the action
+    // For now, we'll just show a visual feedback
+    const notification = notifications.find(n => n.id === notificationId);
+    if (notification) {
+      switch (action) {
+        case 'accept_friend':
+          alert(`Accepted friend request from ${notification.title.split(' ')[0]}`);
+          break;
+        case 'decline_friend':
+          alert(`Declined friend request from ${notification.title.split(' ')[0]}`);
+          break;
+        case 'join_event':
+          alert(`Joined event: ${notification.title}`);
+          break;
+        case 'maybe_later':
+          alert(`Marked as maybe for: ${notification.title}`);
+          break;
+        case 'check_out':
+          alert(`Checking out: ${notification.title}`);
+          break;
+        case 'add_wishlist':
+          alert(`Added to wishlist: ${notification.title}`);
+          break;
+      }
+    }
+  };
+
   const getActionButton = (notification: Notification) => {
     switch (notification.type) {
       case 'friend_request':
         return (
           <div className="flex gap-2 mt-2">
-            <button className="px-3 py-1 bg-unalon-accent-400 text-white text-xs rounded-full hover:bg-unalon-accent-500 transition-colors">
+            <button 
+              onClick={() => handleNotificationAction(notification.id, 'accept_friend')}
+              className="px-3 py-1 bg-unalon-accent-400 text-white text-xs rounded-full hover:bg-unalon-accent-500 transition-colors"
+            >
               Accept
             </button>
-            <button className="px-3 py-1 bg-unalon-200 text-unalon-700 text-xs rounded-full hover:bg-unalon-300 transition-colors">
+            <button 
+              onClick={() => handleNotificationAction(notification.id, 'decline_friend')}
+              className="px-3 py-1 bg-unalon-200 text-unalon-700 text-xs rounded-full hover:bg-unalon-300 transition-colors"
+            >
               Decline
             </button>
           </div>
@@ -106,10 +143,16 @@ export default function NotificationsPage() {
       case 'event_invite':
         return (
           <div className="flex gap-2 mt-2">
-            <button className="px-3 py-1 bg-unalon-accent-400 text-white text-xs rounded-full hover:bg-unalon-accent-500 transition-colors">
+            <button 
+              onClick={() => handleNotificationAction(notification.id, 'join_event')}
+              className="px-3 py-1 bg-unalon-accent-400 text-white text-xs rounded-full hover:bg-unalon-accent-500 transition-colors"
+            >
               Join Event
             </button>
-            <button className="px-3 py-1 bg-unalon-200 text-unalon-700 text-xs rounded-full hover:bg-unalon-300 transition-colors">
+            <button 
+              onClick={() => handleNotificationAction(notification.id, 'maybe_later')}
+              className="px-3 py-1 bg-unalon-200 text-unalon-700 text-xs rounded-full hover:bg-unalon-300 transition-colors"
+            >
               Maybe Later
             </button>
           </div>
@@ -117,10 +160,16 @@ export default function NotificationsPage() {
       case 'sponsored_ad':
         return (
           <div className="flex gap-2 mt-2">
-            <button className="px-3 py-1 bg-white border border-unalon-300 text-unalon-700 text-xs rounded-full hover:bg-unalon-100 transition-colors">
+            <button 
+              onClick={() => handleNotificationAction(notification.id, 'check_out')}
+              className="px-3 py-1 bg-white border border-unalon-300 text-unalon-700 text-xs rounded-full hover:bg-unalon-100 transition-colors"
+            >
               Check it out
             </button>
-            <button className="px-3 py-1 bg-white border border-unalon-300 text-unalon-700 text-xs rounded-full hover:bg-unalon-100 transition-colors">
+            <button 
+              onClick={() => handleNotificationAction(notification.id, 'add_wishlist')}
+              className="px-3 py-1 bg-white border border-unalon-300 text-unalon-700 text-xs rounded-full hover:bg-unalon-100 transition-colors"
+            >
               Add to wishlist
             </button>
           </div>
