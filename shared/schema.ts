@@ -30,6 +30,7 @@ export const activities = pgTable("activities", {
   vibes: jsonb("vibes").$type<string[]>().default([]),
   participantIds: jsonb("participant_ids").$type<string[]>().default([]),
   image: text("image"),
+  userRequested: boolean("user_requested").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -61,6 +62,7 @@ export const insertActivitySchema = createInsertSchema(activities).omit({
   createdAt: true,
   currentParticipants: true,
   participantIds: true,
+  userRequested: true,
 });
 
 export const insertMessageSchema = createInsertSchema(messages).omit({

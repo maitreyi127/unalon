@@ -272,6 +272,42 @@ export default function HomePage() {
         </div>
       )}
 
+      {/* Promotional Ads */}
+      <div className="mb-6 space-y-3">
+        {/* San Francisco Tourism Ad */}
+        <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-4 text-white shadow-lg">
+          <div className="flex items-center justify-between">
+            <div className="flex-1">
+              <h3 className="font-bold text-lg">Visit Golden Gate Park Today!</h3>
+              <p className="text-sm opacity-90">Explore beautiful gardens, museums, and more</p>
+            </div>
+            <span className="material-icons text-3xl opacity-80">park</span>
+          </div>
+        </div>
+
+        {/* Local Restaurant Ad */}
+        <div className="bg-gradient-to-r from-orange-500 to-red-500 rounded-xl p-4 text-white shadow-lg">
+          <div className="flex items-center justify-between">
+            <div className="flex-1">
+              <h3 className="font-bold text-lg">Try Tartine Bakery!</h3>
+              <p className="text-sm opacity-90">Artisanal pastries & coffee in the Mission</p>
+            </div>
+            <span className="material-icons text-3xl opacity-80">local_cafe</span>
+          </div>
+        </div>
+
+        {/* Event Space Ad */}
+        <div className="bg-gradient-to-r from-green-500 to-teal-500 rounded-xl p-4 text-white shadow-lg">
+          <div className="flex items-center justify-between">
+            <div className="flex-1">
+              <h3 className="font-bold text-lg">Host at Creativity Explored!</h3>
+              <p className="text-sm opacity-90">Unique art-filled event space available</p>
+            </div>
+            <span className="material-icons text-3xl opacity-80">palette</span>
+          </div>
+        </div>
+      </div>
+
       {/* Activity Cards */}
       <div className="space-y-6">
         {filteredAndSortedActivities.map((activity) => (
@@ -333,10 +369,15 @@ export default function HomePage() {
 
             <button 
               onClick={() => requestToJoinMutation.mutate(activity.id)}
-              disabled={requestToJoinMutation.isPending}
-              className="w-full bg-unalon-accent-400 text-white font-semibold py-3 rounded-xl mt-4 hover:bg-unalon-accent-500 transition-colors duration-200 active:bg-unalon-accent-600 active:scale-95 transition-transform duration-100 ease-out disabled:opacity-50 shadow-sm"
+              disabled={requestToJoinMutation.isPending || (activity.userRequested ?? false)}
+              className={`w-full font-semibold py-3 rounded-xl mt-4 transition-colors duration-200 active:scale-95 transition-transform duration-100 ease-out shadow-sm ${
+                (activity.userRequested ?? false)
+                  ? 'bg-green-500 text-white cursor-not-allowed'
+                  : 'bg-unalon-accent-400 text-white hover:bg-unalon-accent-500 active:bg-unalon-accent-600 disabled:opacity-50'
+              }`}
             >
-              {requestToJoinMutation.isPending ? 'Sending...' : 'Request to Join'}
+              {requestToJoinMutation.isPending ? 'Sending...' : 
+               (activity.userRequested ?? false) ? 'Requested' : 'Request to Join'}
             </button>
           </div>
         ))}

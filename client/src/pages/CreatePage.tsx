@@ -17,7 +17,12 @@ export default function CreatePage() {
     maxParticipants: '',
     location: '',
     vibes: [] as string[],
+    image: '',
   });
+  
+  const [showImageOptions, setShowImageOptions] = useState(false);
+  const [aiGenerating, setAiGenerating] = useState(false);
+  const [showMap, setShowMap] = useState(false);
 
   const vibeOptions = ['Casual', 'Fun', 'Relaxed', 'Adventurous', 'Social', 'Creative', 'Active', 'Chill'];
 
@@ -64,6 +69,48 @@ export default function CreatePage() {
         ? prev.vibes.filter(v => v !== vibe)
         : [...prev.vibes, vibe]
     }));
+  };
+
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setFormData(prev => ({ ...prev, image: e.target?.result as string }));
+        setShowImageOptions(false);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const generateImageWithAI = async () => {
+    if (!formData.title && !formData.description) {
+      toast({ 
+        title: "Missing information", 
+        description: "Please add a title or description first",
+        variant: "destructive" 
+      });
+      return;
+    }
+
+    setAiGenerating(true);
+    try {
+      // Simulate AI image generation
+      const imagePrompt = `${formData.title} ${formData.description}`.trim();
+      const imageUrl = `https://images.unsplash.com/photo-${Math.floor(Math.random() * 1000000000)}-${Math.floor(Math.random() * 10000)}?auto=format&fit=crop&w=800&h=600&q=${encodeURIComponent(imagePrompt)}`;
+      
+      setFormData(prev => ({ ...prev, image: imageUrl }));
+      setShowImageOptions(false);
+      toast({ title: "AI image generated!" });
+    } catch (error) {
+      toast({ 
+        title: "Failed to generate image", 
+        description: "Please try again or upload manually",
+        variant: "destructive" 
+      });
+    } finally {
+      setAiGenerating(false);
+    }
   };
 
   return (
@@ -136,6 +183,74 @@ export default function CreatePage() {
             </label>
           </div>
 
+          {/* Photo Section */}
+          <h3 className="text-unalon-900 text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4 max-w-[480px] mx-auto">
+            Add a photo
+          </h3>
+          
+          {formData.image ? (
+            <div className="max-w-[480px] mx-auto px-4 pb-4">
+              <div className="relative">
+                <img 
+                  src={formData.image} 
+                  alt="Activity preview" 
+                  className="w-full h-48 object-cover rounded-xl"
+                />
+                <button
+                  onClick={() => setFormData(prev => ({ ...prev, image: '' }))}
+                  className="absolute top-2 right-2 bg-black bg-opacity-50 text-white rounded-full p-1"
+                >
+                  <span className="material-icons text-sm">close</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="max-w-[480px] mx-auto px-4 pb-4">
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setShowImageOptions(!showImageOptions)}
+                  className="flex-1 bg-unalon-200 hover:bg-unalon-300 text-unalon-800 py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2"
+                >
+                  <span className="material-icons">add_photo_alternate</span>
+                  <span>Add Photo</span>
+                </button>
+                <button
+                  onClick={generateImageWithAI}
+                  disabled={aiGenerating}
+                  className="flex-1 bg-unalon-accent-400 hover:bg-unalon-accent-500 text-white py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  <span className="material-icons">auto_awesome</span>
+                  <span>{aiGenerating ? 'Generating...' : 'AI Generate'}</span>
+                </button>
+              </div>
+              
+              {showImageOptions && (
+                <div className="mt-3 bg-unalon-100 rounded-xl p-4 border border-unalon-300">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="hidden"
+                    id="imageUpload"
+                  />
+                  <label
+                    htmlFor="imageUpload"
+                    className="block w-full text-center py-8 border-2 border-dashed border-unalon-400 rounded-lg cursor-pointer hover:border-unalon-600 transition-colors"
+                  >
+                    <span className="material-icons text-4xl text-unalon-500 mb-2 block">cloud_upload</span>
+                    <span className="text-unalon-700">Click to upload or drag photo here</span>
+                  </label>
+                  <button
+                    onClick={() => setShowImageOptions(false)}
+                    className="mt-3 w-full text-unalon-600 text-sm"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* How many */}
           <h3 className="text-unalon-900 text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4 max-w-[480px] mx-auto">
             How many
@@ -167,7 +282,49 @@ export default function CreatePage() {
                 onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
               />
             </label>
+            <button
+              type="button"
+              onClick={() => setShowMap(!showMap)}
+              className="flex items-center justify-center w-14 h-14 bg-unalon-accent-400 text-white rounded-xl hover:bg-unalon-accent-500 transition-colors"
+            >
+              <span className="material-icons">map</span>
+            </button>
           </div>
+
+          {/* Map Integration */}
+          {showMap && (
+            <div className="max-w-[480px] mx-auto px-4 pb-4">
+              <div className="bg-unalon-100 rounded-xl p-4 border border-unalon-300">
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="font-semibold text-unalon-800">Popular Locations</h4>
+                  <button onClick={() => setShowMap(false)}>
+                    <span className="material-icons text-unalon-600">close</span>
+                  </button>
+                </div>
+                <div className="space-y-2">
+                  {[
+                    'Mission District',
+                    'Golden Gate Park',
+                    'Castro Street',
+                    'Lombard Street',
+                    'Fishermans Wharf',
+                    'Union Square'
+                  ].map(location => (
+                    <button
+                      key={location}
+                      onClick={() => {
+                        setFormData(prev => ({ ...prev, location }));
+                        setShowMap(false);
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-lg bg-white hover:bg-unalon-200 transition-colors text-unalon-700"
+                    >
+                      📍 {location}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Vibe */}
           <h3 className="text-unalon-900 text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4 max-w-[480px] mx-auto">

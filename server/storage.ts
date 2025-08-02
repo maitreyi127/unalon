@@ -8,7 +8,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
 
   // Activity methods
-  getActivities(): Promise<Activity[]>;
+  getActivities(userId?: string): Promise<Activity[]>;
   getActivity(id: string): Promise<Activity | undefined>;
   createActivity(activity: InsertActivity): Promise<Activity>;
   updateActivity(id: string, updates: Partial<Activity>): Promise<Activity | undefined>;
@@ -24,6 +24,7 @@ export interface IStorage {
   // Activity request methods
   createActivityRequest(request: InsertActivityRequest): Promise<ActivityRequest>;
   getActivityRequests(activityId: string): Promise<ActivityRequest[]>;
+  getUserActivityRequest(activityId: string, userId: string): Promise<ActivityRequest | undefined>;
   updateActivityRequest(id: string, status: string): Promise<ActivityRequest | undefined>;
 }
 
@@ -124,6 +125,7 @@ export class MemStorage implements IStorage {
         vibes: ["Social", "Fun"],
         participantIds: ["user1", "user3", "user4"],
         image: "https://images.unsplash.com/photo-1611371805429-8b5c1b2c34ba?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+        userRequested: false,
         createdAt: new Date(),
       },
       {
@@ -139,6 +141,7 @@ export class MemStorage implements IStorage {
         vibes: ["Chill", "Talkative"],
         participantIds: ["user1", "user5"],
         image: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+        userRequested: false,
         createdAt: new Date(),
       },
       {
@@ -154,6 +157,7 @@ export class MemStorage implements IStorage {
         vibes: ["Adventurous", "Outdoors"],
         participantIds: ["user1", "user2", "user3", "user5"],
         image: "https://images.unsplash.com/photo-1551632811-561732d1e306?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+        userRequested: false,
         createdAt: new Date(),
       },
       {
@@ -169,6 +173,7 @@ export class MemStorage implements IStorage {
         vibes: ["Creative", "Urban"],
         participantIds: ["user1", "user2", "user4"],
         image: "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600",
+        userRequested: false,
         createdAt: new Date(),
       }
     ];
@@ -234,8 +239,21 @@ export class MemStorage implements IStorage {
     return user;
   }
 
-  async getActivities(): Promise<Activity[]> {
-    return Array.from(this.activities.values()).sort((a, b) => a.datetime.getTime() - b.datetime.getTime());
+  async getActivities(userId?: string): Promise<Activity[]> {
+    const activities = Array.from(this.activities.values()).sort((a, b) => a.datetime.getTime() - b.datetime.getTime());
+    
+    if (userId) {
+      // Check if user has requested each activity
+      return Promise.all(activities.map(async (activity) => {
+        const request = await this.getUserActivityRequest(activity.id, userId);
+        return {
+          ...activity,
+          userRequested: !!request
+        };
+      }));
+    }
+    
+    return activities;
   }
 
   async getActivity(id: string): Promise<Activity | undefined> {
@@ -249,6 +267,7 @@ export class MemStorage implements IStorage {
       id,
       currentParticipants: 0,
       participantIds: [],
+      userRequested: false,
       createdAt: new Date(),
     };
     this.activities.set(id, activity);
@@ -353,6 +372,12 @@ export class MemStorage implements IStorage {
 
   async getActivityRequests(activityId: string): Promise<ActivityRequest[]> {
     return Array.from(this.activityRequests.values()).filter(req => req.activityId === activityId);
+  }
+
+  async getUserActivityRequest(activityId: string, userId: string): Promise<ActivityRequest | undefined> {
+    return Array.from(this.activityRequests.values()).find(req => 
+      req.activityId === activityId && req.userId === userId
+    );
   }
 
   async updateActivityRequest(id: string, status: string): Promise<ActivityRequest | undefined> {

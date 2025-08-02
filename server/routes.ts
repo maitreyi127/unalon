@@ -92,7 +92,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Activity routes
   app.get("/api/activities", requireAuth, async (req, res) => {
     try {
-      const activities = await storage.getActivities();
+      const activities = await storage.getActivities(req.session.userId);
       
       // Add host information to each activity
       const activitiesWithHosts = await Promise.all(
