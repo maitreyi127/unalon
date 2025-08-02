@@ -96,7 +96,7 @@ export default function ChatPage() {
                   }`}>
                     <p className="text-sm">{message.content}</p>
                     <p className="text-xs opacity-70 mt-1">
-                      {formatMessageTime(message.timestamp)}
+                      {message.timestamp ? formatMessageTime(message.timestamp) : 'Just now'}
                     </p>
                   </div>
                 </div>
@@ -152,7 +152,50 @@ export default function ChatPage() {
 
   return (
     <div className="p-4 overflow-y-auto bg-unalon-100">
-      <h1 className="text-xl font-bold text-unalon-900 mb-6">Messages</h1>
+      <h1 className="text-xl font-bold text-unalon-900 mb-4">Messages</h1>
+      
+      {/* Stories Bar */}
+      <div className="mb-6">
+        <div className="flex space-x-3 overflow-x-auto scrollbar-hide pb-2">
+          {/* Your Story */}
+          <div className="flex flex-col items-center min-w-16">
+            <div className="relative">
+              <div className="w-14 h-14 rounded-full bg-gradient-to-br from-unalon-300 to-unalon-400 flex items-center justify-center border-2 border-unalon-300">
+                <span className="material-icons text-white text-lg">add</span>
+              </div>
+            </div>
+            <span className="text-xs text-unalon-600 mt-1 text-center">Your Story</span>
+          </div>
+          
+          {/* Friend Stories */}
+          {[
+            { name: 'Sarah', avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b5ff?auto=format&fit=crop&w=150&h=150', hasStory: true },
+            { name: 'Alex', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150', hasStory: true },
+            { name: 'Emma', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&h=150', hasStory: false },
+            { name: 'Mike', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&h=150', hasStory: true },
+          ].map((friend, index) => (
+            <div key={index} className="flex flex-col items-center min-w-16">
+              <div className="relative">
+                <img 
+                  src={friend.avatar}
+                  alt={friend.name}
+                  className={`w-14 h-14 rounded-full object-cover border-2 ${
+                    friend.hasStory 
+                      ? 'border-unalon-accent-400 p-0.5' 
+                      : 'border-unalon-300'
+                  }`}
+                />
+                {friend.hasStory && (
+                  <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-unalon-accent-400 rounded-full border-2 border-white flex items-center justify-center">
+                    <span className="material-icons text-white text-xs">circle</span>
+                  </div>
+                )}
+              </div>
+              <span className="text-xs text-unalon-600 mt-1 text-center truncate w-16">{friend.name}</span>
+            </div>
+          ))}
+        </div>
+      </div>
       
       <div className="space-y-3">
         {conversations.map((conversation) => (
@@ -171,7 +214,7 @@ export default function ChatPage() {
                 <div className="flex justify-between items-start">
                   <h3 className="text-base font-semibold text-unalon-900">{conversation.user.name}</h3>
                   <span className="text-xs text-unalon-700">
-                    {formatMessageTime(conversation.lastMessage.timestamp)}
+                    {conversation.lastMessage.timestamp ? formatMessageTime(conversation.lastMessage.timestamp) : 'Just now'}
                   </span>
                 </div>
                 <p className="text-sm text-unalon-700 mt-1">{conversation.lastMessage.content}</p>

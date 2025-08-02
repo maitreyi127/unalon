@@ -1,6 +1,10 @@
 import { useLocation } from 'wouter';
 
-export default function BottomNavigation() {
+interface BottomNavigationProps {
+  onCreateClick?: () => void;
+}
+
+export default function BottomNavigation({ onCreateClick }: BottomNavigationProps = {}) {
   const [location, setLocation] = useLocation();
 
   const navigation = [
@@ -17,7 +21,13 @@ export default function BottomNavigation() {
         {navigation.map((item) => (
           <button
             key={item.path}
-            onClick={() => setLocation(item.path)}
+            onClick={() => {
+              if (item.path === '/create' && onCreateClick) {
+                onCreateClick();
+              } else {
+                setLocation(item.path);
+              }
+            }}
             className={`flex flex-col items-center p-2 rounded-lg transition-all duration-200 ease-out hover:-translate-y-1 shadow-sm hover:shadow-md ${
               location === item.path
                 ? 'bg-unalon-500 text-white font-bold shadow-md transform scale-105'

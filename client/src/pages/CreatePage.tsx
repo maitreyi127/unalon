@@ -4,7 +4,11 @@ import { useLocation } from 'wouter';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 
-export default function CreatePage() {
+interface CreatePageProps {
+  onClose?: () => void;
+}
+
+export default function CreatePage({ onClose }: CreatePageProps = {}) {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -36,7 +40,11 @@ export default function CreatePage() {
     onSuccess: () => {
       toast({ title: "Activity created successfully!" });
       queryClient.invalidateQueries({ queryKey: ['/api/activities'] });
-      setLocation('/');
+      if (onClose) {
+        onClose();
+      } else {
+        setLocation('/');
+      }
     },
     onError: (error: any) => {
       toast({ 
@@ -119,12 +127,12 @@ export default function CreatePage() {
 
   return (
     <div className="flex-grow overflow-y-auto bg-white">
-      <div className="relative flex size-full min-h-screen flex-col bg-white justify-between group/design-root overflow-x-hidden">
+      <div className={`relative flex size-full ${onClose ? 'min-h-auto' : 'min-h-screen'} flex-col bg-white justify-between group/design-root overflow-x-hidden`}>
         <div>
           {/* Header */}
           <div className="flex items-center bg-white p-4 pb-2 justify-between max-w-[480px] mx-auto">
             <button 
-              onClick={() => setLocation('/')}
+              onClick={() => onClose ? onClose() : setLocation('/')}
               className="text-unalon-900 flex size-12 shrink-0 items-center cursor-pointer"
             >
               <span className="material-icons">close</span>
@@ -306,6 +314,37 @@ export default function CreatePage() {
                   </button>
                 </div>
                 <div className="space-y-2">
+                  {/* Sponsored Locations */}
+                  <div className="mb-2">
+                    <div className="text-xs text-unalon-500 italic px-3 py-1 bg-unalon-50 rounded flex items-center gap-1">
+                      <span className="material-icons text-xs">star</span>
+                      Sponsored Places
+                    </div>
+                  </div>
+                  {[
+                    { name: 'Mocha Mojo Café', sponsored: true },
+                    { name: 'The Daily Grind', sponsored: true },
+                    { name: 'Creativity Explored', sponsored: true }
+                  ].map(location => (
+                    <button
+                      key={location.name}
+                      onClick={() => {
+                        setFormData(prev => ({ ...prev, location: location.name }));
+                        setShowMap(false);
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-lg bg-gradient-to-r from-unalon-50 to-white hover:from-unalon-100 hover:to-unalon-50 transition-colors text-unalon-700 border-l-2 border-unalon-accent-200"
+                    >
+                      📍 {location.name} 
+                      <span className="text-xs text-unalon-500 italic ml-2">✨ Sponsored</span>
+                    </button>
+                  ))}
+                  
+                  {/* Regular Locations */}
+                  <div className="mt-3 mb-2">
+                    <div className="text-xs text-unalon-500 px-3 py-1">
+                      Popular Locations
+                    </div>
+                  </div>
                   {[
                     'Mission District',
                     'Golden Gate Park',
@@ -420,24 +459,29 @@ export default function CreatePage() {
               <span className="font-medium">Manual</span>
             </button>
             <button
-              onClick={() => setFormData(prev => ({ ...prev, acceptanceMode: 'auto' }))}
+              onClick={() => formData.maxParticipants && setFormData(prev => ({ ...prev, acceptanceMode: 'auto' }))}
+              disabled={!formData.maxParticipants}
               className={`flex-1 py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 ${
-                formData.acceptanceMode === 'auto'
+                formData.acceptanceMode === 'auto' && formData.maxParticipants
                   ? 'bg-unalon-900 text-white'
+                  : !formData.maxParticipants
+                  ? 'bg-unalon-100 text-unalon-400 cursor-not-allowed'
                   : 'bg-unalon-200 text-unalon-800 hover:bg-unalon-300'
               }`}
             >
               <span className="material-icons text-sm">done_all</span>
-              <span className="font-medium">Auto-accept first {formData.maxParticipants || 'X'}</span>
+              <span className="font-medium text-xs">
+                {formData.maxParticipants ? `Auto-accept first ${formData.maxParticipants}` : 'Enter participants first'}
+              </span>
             </button>
           </div>
 
-          {formData.acceptanceMode === 'auto' && (
+          {formData.acceptanceMode === 'auto' && formData.maxParticipants && (
             <div className="max-w-[480px] mx-auto px-4 pb-4">
               <div className="bg-unalon-100 rounded-xl p-3 border border-unalon-300">
                 <p className="text-sm text-unalon-700 text-center">
                   <span className="material-icons text-sm mr-1">info</span>
-                  The first {formData.maxParticipants || 'X'} people to request will be automatically accepted
+                  The first {formData.maxParticipants} people to request will be automatically accepted
                 </p>
               </div>
             </div>

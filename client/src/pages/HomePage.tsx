@@ -272,46 +272,49 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* Promotional Ads */}
-      <div className="mb-6 space-y-3">
-        {/* San Francisco Tourism Ad */}
-        <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-4 text-white shadow-lg">
-          <div className="flex items-center justify-between">
-            <div className="flex-1">
-              <h3 className="font-bold text-lg">Visit Golden Gate Park Today!</h3>
-              <p className="text-sm opacity-90">Explore beautiful gardens, museums, and more</p>
-            </div>
-            <span className="material-icons text-3xl opacity-80">park</span>
-          </div>
-        </div>
+      {/* Subtle Story-Style Ads integrated between content */}
 
-        {/* Local Restaurant Ad */}
-        <div className="bg-gradient-to-r from-orange-500 to-red-500 rounded-xl p-4 text-white shadow-lg">
-          <div className="flex items-center justify-between">
-            <div className="flex-1">
-              <h3 className="font-bold text-lg">Try Tartine Bakery!</h3>
-              <p className="text-sm opacity-90">Artisanal pastries & coffee in the Mission</p>
-            </div>
-            <span className="material-icons text-3xl opacity-80">local_cafe</span>
-          </div>
-        </div>
-
-        {/* Event Space Ad */}
-        <div className="bg-gradient-to-r from-green-500 to-teal-500 rounded-xl p-4 text-white shadow-lg">
-          <div className="flex items-center justify-between">
-            <div className="flex-1">
-              <h3 className="font-bold text-lg">Host at Creativity Explored!</h3>
-              <p className="text-sm opacity-90">Unique art-filled event space available</p>
-            </div>
-            <span className="material-icons text-3xl opacity-80">palette</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Activity Cards */}
+      {/* Activity Cards with integrated story-style ads */}
       <div className="space-y-6">
-        {filteredAndSortedActivities.map((activity) => (
-          <div key={activity.id} className="bg-white rounded-2xl shadow-sm p-4 border border-unalon-200 hover:shadow-md transition-shadow duration-200">
+        {filteredAndSortedActivities.map((activity, index) => (
+          <div key={`activity-${activity.id}`}>
+            {/* Insert story-style ad after every 2nd activity */}
+            {index > 0 && index % 2 === 0 && (
+              <div className="bg-unalon-50 border border-unalon-200 rounded-xl p-4 mb-6 shadow-sm">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="w-8 h-8 bg-gradient-to-br from-unalon-300 to-unalon-400 rounded-full flex items-center justify-center">
+                        <span className="material-icons text-sm text-unalon-700">
+                          {index === 2 ? 'park' : index === 4 ? 'local_cafe' : 'palette'}
+                        </span>
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-unalon-800">
+                          {index === 2 ? 'Golden Gate Park' : index === 4 ? 'Tartine Bakery' : 'Creativity Explored'}
+                        </p>
+                        <p className="text-xs text-unalon-500 italic flex items-center gap-1">
+                          <span className="material-icons text-xs">star</span>
+                          Sponsored
+                        </p>
+                      </div>
+                    </div>
+                    <p className="text-sm text-unalon-600 mb-2">
+                      {index === 2 
+                        ? '✨ Perfect spot for outdoor activities and peaceful moments' 
+                        : index === 4 
+                        ? '☕ Artisanal pastries that bring people together' 
+                        : '🎨 Unique art-filled space for creative gatherings'
+                      }
+                    </p>
+                    <button className="text-xs bg-white border border-unalon-300 px-3 py-1 rounded-full text-unalon-700 hover:bg-unalon-100 transition-colors">
+                      Learn more
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+            <div className="bg-white rounded-2xl shadow-sm p-4 border border-unalon-200 hover:shadow-md transition-shadow duration-200">
             <div className="flex items-start justify-between">
               <div className="flex-1">
                 <h2 className="text-lg font-bold text-unalon-800">{activity.title}</h2>
@@ -379,6 +382,7 @@ export default function HomePage() {
               {requestToJoinMutation.isPending ? 'Sending...' : 
                (activity.userRequested ?? false) ? 'Requested' : 'Request to Join'}
             </button>
+            </div>
           </div>
         ))}
 
