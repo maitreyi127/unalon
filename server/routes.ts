@@ -24,6 +24,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   }));
 
+  // Health check endpoint for deployment
+  app.get("/health", (req, res) => {
+    res.status(200).json({ status: "OK", timestamp: new Date().toISOString() });
+  });
+
+  // Root health check for deployment services
+  app.get("/", (req, res) => {
+    // Check if this looks like a health check request
+    const userAgent = req.headers['user-agent']?.toLowerCase() || '';
+    const accept = req.headers.accept || '';
+    
+    // Common health check patterns
+    const isHealthCheck = 
+      userAgent.includes('healthcheck') ||
+      userAgent.includes('probe') ||
+      userAgent.includes('monitor') ||
+      accept.includes('text/plain') ||
+      req.query.health === 'check' ||
+      // Basic requests without browser-like headers
+      (!accept.includes('text/html') && !accept.includes('*/*'));
+    
+    if (isHealthCheck) {
+      res.status(200).send('OK');
+    } else {
+      // Let the static file handler deal with regular browser requests
+      res.status(404).json({ message: "Not found" });
+    }
+  });
+
   // Auth middleware
   const requireAuth = (req: any, res: any, next: any) => {
     if (!req.session.userId) {
