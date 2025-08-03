@@ -30,7 +30,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Root health check for deployment services
-  app.get("/", (req, res) => {
+  app.get("/", (req, res, next) => {
     // Check if this looks like a health check request
     const userAgent = req.headers['user-agent']?.toLowerCase() || '';
     const accept = req.headers.accept || '';
@@ -49,7 +49,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(200).send('OK');
     } else {
       // Let the static file handler deal with regular browser requests
-      res.status(404).json({ message: "Not found" });
+      next();
     }
   });
 
