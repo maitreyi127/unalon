@@ -32,6 +32,15 @@ export default function NotificationsPage() {
     },
     {
       id: '3',
+      type: 'sponsored_ad',
+      title: '☕️ Abhay wants to study at Roastery Coffee',
+      description: 'Great spot for focused work sessions. Join him?',
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 3),
+      avatar: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=150&h=150',
+      isRead: true
+    },
+    {
+      id: '4',
       type: 'accepted',
       title: 'You\'re in! Coffee Chat accepted',
       description: 'Emma accepted your request to join',
@@ -40,7 +49,7 @@ export default function NotificationsPage() {
       isRead: true
     },
     {
-      id: '4',
+      id: '5',
       type: 'sponsored_ad',
       title: '🍰 Riya just went to Mocha Mojo!',
       description: 'Wanna join her next time? Perfect spot for coffee lovers',
@@ -49,7 +58,7 @@ export default function NotificationsPage() {
       isRead: true
     },
     {
-      id: '5',
+      id: '6',
       type: 'story_tag',
       title: 'Mike tagged you in their activity story',
       description: 'Check out the memories from yesterday\'s hike!',
@@ -58,7 +67,16 @@ export default function NotificationsPage() {
       isRead: true
     },
     {
-      id: '6',
+      id: '7',
+      type: 'sponsored_ad',
+      title: '🎨 Creativity Explored - New Art Workshop',
+      description: 'Join local artists for a fun painting session this weekend',
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 18),
+      avatar: 'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8a?auto=format&fit=crop&w=150&h=150',
+      isRead: true
+    },
+    {
+      id: '8',
       type: 'sponsored_ad',
       title: '✨ Discover Golden Gate Park',
       description: 'Perfect for your next outdoor activity. Book a picnic spot today!',
@@ -192,19 +210,25 @@ export default function NotificationsPage() {
             }`}
           >
             <div className="flex items-start gap-3">
-              {notification.avatar ? (
-                <img 
-                  src={notification.avatar}
-                  alt="Avatar"
-                  className="w-10 h-10 rounded-full object-cover"
-                />
-              ) : (
-                <div className="w-10 h-10 rounded-full bg-unalon-300 flex items-center justify-center">
-                  <span className="material-icons text-unalon-700 text-sm">
+              <div className="w-10 h-10 rounded-full bg-unalon-100 overflow-hidden flex items-center justify-center">
+                {notification.avatar ? (
+                  <img 
+                    src={notification.avatar}
+                    alt="Avatar"
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.style.display = 'none';
+                      target.nextElementSibling?.classList.remove('hidden');
+                    }}
+                  />
+                ) : null}
+                <div className={`w-full h-full flex items-center justify-center ${notification.avatar ? 'hidden' : ''}`}>
+                  <span className="material-icons text-unalon-600 text-sm">
                     {getNotificationIcon(notification.type)}
                   </span>
                 </div>
-              )}
+              </div>
               
               <div className="flex-1">
                 <div className="flex justify-between items-start">
@@ -213,6 +237,9 @@ export default function NotificationsPage() {
                       {notification.title}
                       {!notification.isRead && (
                         <span className="inline-block w-2 h-2 bg-unalon-accent-400 rounded-full ml-2"></span>
+                      )}
+                      {notification.type === 'sponsored_ad' && (
+                        <span className="inline-block text-xs text-unalon-500 italic ml-2">✨ Sponsored</span>
                       )}
                     </p>
                     <p className="text-xs text-unalon-600 mb-2">

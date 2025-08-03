@@ -111,6 +111,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/activities/:id", requireAuth, async (req, res) => {
+    try {
+      const activityId = req.params.id;
+      const activity = await storage.getActivity(activityId);
+      
+      if (!activity) {
+        return res.status(404).json({ message: "Activity not found" });
+      }
+
+      // Add host information
+      const host = await storage.getUser(activity.hostId);
+      const activityWithHost = {
+        ...activity,
+        host: host ? { ...host, password: undefined } : null,
+      };
+
+      res.json(activityWithHost);
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.post("/api/activities", requireAuth, async (req, res) => {
     try {
       const activityData = insertActivitySchema.parse({
@@ -147,7 +169,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Check if activity is full
-      if (activity.currentParticipants >= activity.maxParticipants) {
+      if ((activity.currentParticipants || 0) >= activity.maxParticipants) {
         return res.status(400).json({ message: "Activity is full" });
       }
 

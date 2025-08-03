@@ -17,7 +17,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
 
   // Check if user is logged in
-  const { data, isLoading } = useQuery({
+  const { data, isLoading } = useQuery<{ user: User }>({
     queryKey: ['/api/me'],
     retry: false,
   });

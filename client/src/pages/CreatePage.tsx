@@ -29,8 +29,10 @@ export default function CreatePage({ onClose }: CreatePageProps = {}) {
   const [showImageOptions, setShowImageOptions] = useState(false);
   const [aiGenerating, setAiGenerating] = useState(false);
   const [showMap, setShowMap] = useState(false);
+  const [suggestedVibes, setSuggestedVibes] = useState<string[]>([]);
+  const [showVibeSuggestions, setShowVibeSuggestions] = useState(false);
 
-  const vibeOptions = ['Casual', 'Fun', 'Relaxed', 'Adventurous', 'Social', 'Creative', 'Active', 'Chill'];
+  const vibeOptions = ['Casual', 'Fun', 'Relaxed', 'Adventurous', 'Social', 'Creative', 'Active', 'Chill', 'Intellectual', 'Professional', 'Artistic', 'Musical', 'Sporty', 'Wellness', 'Tech', 'Food', 'Travel', 'Educational', 'Networking', 'Party'];
 
   const createActivityMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -83,6 +85,82 @@ export default function CreatePage({ onClose }: CreatePageProps = {}) {
     }));
   };
 
+  const suggestVibes = async () => {
+    if (!formData.title && !formData.description) {
+      toast({ 
+        title: "Add a title or description first", 
+        description: "AI needs some context to suggest vibes",
+        variant: "destructive" 
+      });
+      return;
+    }
+
+    setAiGenerating(true);
+    try {
+      // Simulate AI analysis based on title and description
+      const text = `${formData.title} ${formData.description}`.toLowerCase();
+      const suggestions: string[] = [];
+
+      // Simple keyword-based AI suggestions
+      if (text.includes('coffee') || text.includes('cafe') || text.includes('drink')) {
+        suggestions.push('Casual', 'Social', 'Relaxed');
+      }
+      if (text.includes('tech') || text.includes('coding') || text.includes('programming')) {
+        suggestions.push('Tech', 'Educational', 'Professional');
+      }
+      if (text.includes('music') || text.includes('guitar') || text.includes('jam')) {
+        suggestions.push('Musical', 'Creative', 'Fun');
+      }
+      if (text.includes('book') || text.includes('reading') || text.includes('discussion')) {
+        suggestions.push('Intellectual', 'Educational', 'Social');
+      }
+      if (text.includes('yoga') || text.includes('meditation') || text.includes('wellness')) {
+        suggestions.push('Wellness', 'Relaxed', 'Chill');
+      }
+      if (text.includes('sport') || text.includes('fitness') || text.includes('workout')) {
+        suggestions.push('Sporty', 'Active', 'Fun');
+      }
+      if (text.includes('art') || text.includes('creative') || text.includes('painting')) {
+        suggestions.push('Artistic', 'Creative', 'Fun');
+      }
+      if (text.includes('party') || text.includes('celebration') || text.includes('birthday')) {
+        suggestions.push('Party', 'Fun', 'Social');
+      }
+      if (text.includes('networking') || text.includes('business') || text.includes('professional')) {
+        suggestions.push('Networking', 'Professional', 'Social');
+      }
+      if (text.includes('travel') || text.includes('adventure') || text.includes('explore')) {
+        suggestions.push('Adventurous', 'Travel', 'Fun');
+      }
+      if (text.includes('food') || text.includes('cooking') || text.includes('dinner')) {
+        suggestions.push('Food', 'Social', 'Fun');
+      }
+
+      // Add some default vibes if no specific matches
+      if (suggestions.length === 0) {
+        suggestions.push('Social', 'Fun', 'Casual');
+      }
+
+      // Remove duplicates and limit to 5 suggestions
+      const uniqueSuggestions = [...new Set(suggestions)].slice(0, 5);
+      setSuggestedVibes(uniqueSuggestions);
+      setShowVibeSuggestions(true);
+
+      toast({ 
+        title: "AI suggested vibes!", 
+        description: `Based on your event: ${uniqueSuggestions.join(', ')}`
+      });
+    } catch (error) {
+      toast({ 
+        title: "Failed to generate suggestions", 
+        description: "Please try again",
+        variant: "destructive" 
+      });
+    } finally {
+      setAiGenerating(false);
+    }
+  };
+
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -107,13 +185,63 @@ export default function CreatePage({ onClose }: CreatePageProps = {}) {
 
     setAiGenerating(true);
     try {
-      // Simulate AI image generation
-      const imagePrompt = `${formData.title} ${formData.description}`.trim();
-      const imageUrl = `https://images.unsplash.com/photo-${Math.floor(Math.random() * 1000000000)}-${Math.floor(Math.random() * 10000)}?auto=format&fit=crop&w=800&h=600&q=${encodeURIComponent(imagePrompt)}`;
+      // Create a smart image prompt based on title and description
+      const text = `${formData.title} ${formData.description}`.toLowerCase();
+      let imagePrompt = '';
+      let imageUrl = '';
+
+      // Generate contextually relevant images based on event type
+      if (text.includes('coffee') || text.includes('cafe') || text.includes('drink')) {
+        imageUrl = 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&h=600&q=80';
+        imagePrompt = 'coffee shop meeting';
+      } else if (text.includes('tech') || text.includes('coding') || text.includes('programming')) {
+        imageUrl = 'https://images.unsplash.com/photo-1518709268805-4e9042af2176?auto=format&fit=crop&w=800&h=600&q=80';
+        imagePrompt = 'coding meetup';
+      } else if (text.includes('music') || text.includes('guitar') || text.includes('jam')) {
+        imageUrl = 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=800&h=600&q=80';
+        imagePrompt = 'music jam session';
+      } else if (text.includes('book') || text.includes('reading') || text.includes('discussion')) {
+        imageUrl = 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=800&h=600&q=80';
+        imagePrompt = 'book club discussion';
+      } else if (text.includes('yoga') || text.includes('meditation') || text.includes('wellness')) {
+        imageUrl = 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=800&h=600&q=80';
+        imagePrompt = 'yoga meditation session';
+      } else if (text.includes('sport') || text.includes('fitness') || text.includes('workout')) {
+        imageUrl = 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=800&h=600&q=80';
+        imagePrompt = 'fitness workout session';
+      } else if (text.includes('art') || text.includes('creative') || text.includes('painting')) {
+        imageUrl = 'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8a?auto=format&fit=crop&w=800&h=600&q=80';
+        imagePrompt = 'art creative workshop';
+      } else if (text.includes('party') || text.includes('celebration') || text.includes('birthday')) {
+        imageUrl = 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=800&h=600&q=80';
+        imagePrompt = 'party celebration';
+      } else if (text.includes('networking') || text.includes('business') || text.includes('professional')) {
+        imageUrl = 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&h=600&q=80';
+        imagePrompt = 'business networking event';
+      } else if (text.includes('travel') || text.includes('adventure') || text.includes('explore')) {
+        imageUrl = 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=800&h=600&q=80';
+        imagePrompt = 'travel adventure';
+      } else if (text.includes('food') || text.includes('cooking') || text.includes('dinner')) {
+        imageUrl = 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=800&h=600&q=80';
+        imagePrompt = 'food cooking dinner';
+      } else if (text.includes('game') || text.includes('board') || text.includes('play')) {
+        imageUrl = 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=800&h=600&q=80';
+        imagePrompt = 'board games night';
+      } else if (text.includes('study') || text.includes('academic') || text.includes('learning')) {
+        imageUrl = 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&h=600&q=80';
+        imagePrompt = 'study group learning';
+      } else {
+        // Default social gathering image
+        imageUrl = 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=800&h=600&q=80';
+        imagePrompt = 'social gathering event';
+      }
       
       setFormData(prev => ({ ...prev, image: imageUrl }));
       setShowImageOptions(false);
-      toast({ title: "AI image generated!" });
+      toast({ 
+        title: "AI image generated!", 
+        description: `Created: ${imagePrompt}`
+      });
     } catch (error) {
       toast({ 
         title: "Failed to generate image", 
@@ -129,18 +257,32 @@ export default function CreatePage({ onClose }: CreatePageProps = {}) {
     <div className="flex-grow overflow-y-auto bg-white">
       <div className={`relative flex size-full ${onClose ? 'min-h-auto' : 'min-h-screen'} flex-col bg-white justify-between group/design-root overflow-x-hidden`}>
         <div>
-          {/* Header */}
-          <div className="flex items-center bg-white p-4 pb-2 justify-between max-w-[480px] mx-auto">
-            <button 
-              onClick={() => onClose ? onClose() : setLocation('/')}
-              className="text-unalon-900 flex size-12 shrink-0 items-center cursor-pointer"
-            >
-              <span className="material-icons">close</span>
-            </button>
-            <h2 className="text-unalon-900 text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center pr-12">
-              New activity
-            </h2>
-          </div>
+          {/* Header - Only show when not in modal */}
+          {!onClose && (
+            <div className="flex items-center bg-white p-4 pb-2 justify-between max-w-[480px] mx-auto">
+              <button 
+                onClick={() => setLocation('/')}
+                className="text-unalon-900 flex size-12 shrink-0 items-center cursor-pointer"
+              >
+                <span className="material-icons">close</span>
+              </button>
+              <h2 className="text-unalon-900 text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center pr-12">
+                New activity
+              </h2>
+            </div>
+          )}
+          
+          {/* Close button for modal */}
+          {onClose && (
+            <div className="flex justify-end p-4">
+              <button 
+                onClick={onClose}
+                className="text-unalon-600 hover:text-unalon-800 transition-colors duration-200 p-2 rounded-full hover:bg-unalon-100"
+              >
+                <span className="material-icons">close</span>
+              </button>
+            </div>
+          )}
 
           {/* Activity Title */}
           <div className="flex max-w-[480px] flex-wrap items-end gap-4 px-4 py-3 mx-auto">
@@ -316,9 +458,9 @@ export default function CreatePage({ onClose }: CreatePageProps = {}) {
                 <div className="space-y-2">
                   {/* Sponsored Locations */}
                   <div className="mb-2">
-                    <div className="text-xs text-unalon-500 italic px-3 py-1 bg-unalon-50 rounded flex items-center gap-1">
-                      <span className="material-icons text-xs">star</span>
-                      Sponsored Places
+                    <div className="text-xs text-unalon-400 font-medium px-3 py-1 bg-gradient-to-r from-unalon-accent-50 to-unalon-50 rounded-full flex items-center gap-1">
+                      <span className="text-unalon-accent-400">✨</span>
+                      Sponsored
                     </div>
                   </div>
                   {[
@@ -332,10 +474,10 @@ export default function CreatePage({ onClose }: CreatePageProps = {}) {
                         setFormData(prev => ({ ...prev, location: location.name }));
                         setShowMap(false);
                       }}
-                      className="w-full text-left px-3 py-2 rounded-lg bg-gradient-to-r from-unalon-50 to-white hover:from-unalon-100 hover:to-unalon-50 transition-colors text-unalon-700 border-l-2 border-unalon-accent-200"
+                      className="w-full text-left px-3 py-2 rounded-lg bg-gradient-to-r from-unalon-accent-50 to-white hover:from-unalon-accent-100 hover:to-unalon-50 transition-colors text-unalon-700 border-l-2 border-unalon-accent-300 shadow-sm"
                     >
                       📍 {location.name} 
-                      <span className="text-xs text-unalon-500 italic ml-2">✨ Sponsored</span>
+                      <span className="text-xs text-unalon-accent-400 font-medium ml-2">✨</span>
                     </button>
                   ))}
                   
@@ -394,9 +536,53 @@ export default function CreatePage({ onClose }: CreatePageProps = {}) {
           )}
 
           {/* Vibe */}
-          <h3 className="text-unalon-900 text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4 max-w-[480px] mx-auto">
-            Vibe
-          </h3>
+          <div className="flex items-center justify-between px-4 pt-4 max-w-[480px] mx-auto">
+            <h3 className="text-unalon-900 text-lg font-bold leading-tight tracking-[-0.015em]">
+              Vibe
+            </h3>
+            <button
+              onClick={suggestVibes}
+              disabled={aiGenerating || (!formData.title && !formData.description)}
+              className={`flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium transition-all duration-200 ${
+                aiGenerating || (!formData.title && !formData.description)
+                  ? 'bg-unalon-100 text-unalon-400 cursor-not-allowed'
+                  : 'bg-unalon-accent-500 text-white hover:bg-unalon-accent-600 active:scale-95'
+              }`}
+            >
+              <span className="material-icons text-sm">
+                {aiGenerating ? 'hourglass_empty' : 'auto_awesome'}
+              </span>
+              {aiGenerating ? 'AI Thinking...' : 'AI Suggest'}
+            </button>
+          </div>
+
+          {/* AI Suggested Vibes */}
+          {showVibeSuggestions && suggestedVibes.length > 0 && (
+            <div className="px-4 pb-2 max-w-[480px] mx-auto">
+              <div className="bg-unalon-accent-50 border border-unalon-accent-200 rounded-xl p-3 mb-3">
+                <p className="text-sm text-unalon-accent-700 mb-2">
+                  <span className="material-icons text-sm mr-1">lightbulb</span>
+                  AI suggested vibes for your event:
+                </p>
+                <div className="flex gap-2 flex-wrap">
+                  {suggestedVibes.map((vibe) => (
+                    <button
+                      key={vibe}
+                      onClick={() => toggleVibe(vibe)}
+                      className={`flex h-7 shrink-0 items-center justify-center gap-x-2 rounded-full pl-3 pr-3 cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 ${
+                        formData.vibes.includes(vibe)
+                          ? 'bg-unalon-accent-500 text-white'
+                          : 'bg-white border border-unalon-accent-300 text-unalon-accent-700 hover:bg-unalon-accent-100'
+                      }`}
+                    >
+                      <p className="text-xs font-medium leading-normal">{vibe}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="flex gap-3 p-3 flex-wrap pr-4 max-w-[480px] mx-auto">
             {vibeOptions.map((vibe) => (
               <button
@@ -442,48 +628,49 @@ export default function CreatePage({ onClose }: CreatePageProps = {}) {
             </button>
           </div>
 
-          {/* Request Acceptance */}
-          <h3 className="text-unalon-900 text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4 max-w-[480px] mx-auto">
-            Request Acceptance
-          </h3>
-          <div className="flex max-w-[480px] mx-auto px-4 pb-4 gap-3">
-            <button
-              onClick={() => setFormData(prev => ({ ...prev, acceptanceMode: 'manual' }))}
-              className={`flex-1 py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 ${
-                formData.acceptanceMode === 'manual'
-                  ? 'bg-unalon-900 text-white'
-                  : 'bg-unalon-200 text-unalon-800 hover:bg-unalon-300'
-              }`}
-            >
-              <span className="material-icons text-sm">how_to_reg</span>
-              <span className="font-medium">Manual</span>
-            </button>
-            <button
-              onClick={() => formData.maxParticipants && setFormData(prev => ({ ...prev, acceptanceMode: 'auto' }))}
-              disabled={!formData.maxParticipants}
-              className={`flex-1 py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 ${
-                formData.acceptanceMode === 'auto' && formData.maxParticipants
-                  ? 'bg-unalon-900 text-white'
-                  : !formData.maxParticipants
-                  ? 'bg-unalon-100 text-unalon-400 cursor-not-allowed'
-                  : 'bg-unalon-200 text-unalon-800 hover:bg-unalon-300'
-              }`}
-            >
-              <span className="material-icons text-sm">done_all</span>
-              <span className="font-medium text-xs">
-                {formData.maxParticipants ? `Auto-accept first ${formData.maxParticipants}` : 'Enter participants first'}
-              </span>
-            </button>
-          </div>
-
-          {formData.acceptanceMode === 'auto' && formData.maxParticipants && (
-            <div className="max-w-[480px] mx-auto px-4 pb-4">
-              <div className="bg-unalon-100 rounded-xl p-3 border border-unalon-300">
-                <p className="text-sm text-unalon-700 text-center">
-                  <span className="material-icons text-sm mr-1">info</span>
-                  The first {formData.maxParticipants} people to request will be automatically accepted
-                </p>
+          {/* Request Acceptance - Only show after participants are entered */}
+          {formData.maxParticipants && (
+            <div className={`transition-all duration-300 ease-in-out ${formData.maxParticipants ? 'opacity-100 max-h-96' : 'opacity-0 max-h-0 overflow-hidden'}`}>
+              <h3 className="text-unalon-900 text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4 max-w-[480px] mx-auto">
+                Request Acceptance
+              </h3>
+              <div className="flex max-w-[480px] mx-auto px-4 pb-4 gap-3">
+                <button
+                  onClick={() => setFormData(prev => ({ ...prev, acceptanceMode: 'manual' }))}
+                  className={`flex-1 py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 ${
+                    formData.acceptanceMode === 'manual'
+                      ? 'bg-unalon-900 text-white'
+                      : 'bg-unalon-200 text-unalon-800 hover:bg-unalon-300'
+                  }`}
+                >
+                  <span className="material-icons text-sm">how_to_reg</span>
+                  <span className="font-medium">Manual</span>
+                </button>
+                <button
+                  onClick={() => setFormData(prev => ({ ...prev, acceptanceMode: 'auto' }))}
+                  className={`flex-1 py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 ${
+                    formData.acceptanceMode === 'auto'
+                      ? 'bg-unalon-900 text-white'
+                      : 'bg-unalon-200 text-unalon-800 hover:bg-unalon-300'
+                  }`}
+                >
+                  <span className="material-icons text-sm">done_all</span>
+                  <span className="font-medium text-xs">
+                    Auto-accept first {formData.maxParticipants}
+                  </span>
+                </button>
               </div>
+
+              {formData.acceptanceMode === 'auto' && (
+                <div className="max-w-[480px] mx-auto px-4 pb-4">
+                  <div className="bg-unalon-100 rounded-xl p-3 border border-unalon-300">
+                    <p className="text-sm text-unalon-700 text-center">
+                      <span className="material-icons text-sm mr-1">info</span>
+                      The first {formData.maxParticipants} people to request will be automatically accepted
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

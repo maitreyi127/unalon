@@ -12,7 +12,7 @@ export default function BottomNavigation({ onCreateClick }: BottomNavigationProp
     { path: '/my-plans', icon: 'event_note', label: 'My Plans' },
     { path: '/create', icon: 'add_circle', label: 'Create' },
     { path: '/chat', icon: 'chat', label: 'Chat' },
-    { path: '/profile', icon: 'person', label: 'Profile' },
+    { path: '/activities', icon: 'attractions', label: 'Activities' },
   ];
 
   return (
@@ -28,7 +28,7 @@ export default function BottomNavigation({ onCreateClick }: BottomNavigationProp
                 setLocation(item.path);
               }
             }}
-            className={`flex flex-col items-center p-2 rounded-lg transition-all duration-200 ease-out hover:-translate-y-1 shadow-sm hover:shadow-md ${
+            className={`flex flex-col items-center p-2 rounded-lg transition-all duration-300 cubic-bezier(0.4, 0, 0.2, 1) hover:-translate-y-1 shadow-sm hover:shadow-md ${
               location === item.path
                 ? 'bg-unalon-500 text-white font-bold shadow-md transform scale-105'
                 : 'text-unalon-600 hover:bg-unalon-100 hover:text-unalon-700 active:bg-unalon-200 active:scale-95'
