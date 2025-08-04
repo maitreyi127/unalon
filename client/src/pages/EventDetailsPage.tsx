@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
+import { useToast } from '@/hooks/use-toast';
 import type { Activity, User } from '@shared/schema';
 
 interface ActivityWithHost extends Activity {
@@ -12,6 +13,9 @@ export default function EventDetailsPage() {
   const [, setLocation] = useLocation();
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [hasApplied, setHasApplied] = useState(false);
+  const [messageText, setMessageText] = useState('');
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   
   // Get event ID and data from URL
   const urlParts = window.location.pathname.split('/');
@@ -156,6 +160,71 @@ export default function EventDetailsPage() {
 
   // Priority: URL data > API data > generated sample data
   const event = eventFromUrl || apiEvent || (eventId ? generateSampleEvent(eventId) : null);
+
+  // Check if user has already requested to join this activity
+  useEffect(() => {
+    if (event?.userRequested) {
+      setHasApplied(true);
+    }
+  }, [event?.userRequested]);
+
+  // Request to join mutation
+  const requestToJoinMutation = useMutation({
+    mutationFn: async (activityId: string) => {
+      const response = await apiRequest('POST', `/api/activities/${activityId}/request`);
+      return await response.json();
+    },
+    onSuccess: () => {
+      setHasApplied(true);
+      toast({ title: "Request sent!", description: "The host will review your request." });
+    },
+    onError: (error: any) => {
+      // Don't show error toast for "already participating" cases
+      const errorMessage = error.message || "Could not send request";
+      if (!errorMessage.toLowerCase().includes("already participating") && 
+          !errorMessage.toLowerCase().includes("already")) {
+        toast({ 
+          title: "Request failed", 
+          description: errorMessage,
+          variant: "destructive" 
+        });
+      }
+    },
+  });
+
+  // Send message mutation
+  const sendMessageMutation = useMutation({
+    mutationFn: async (message: string) => {
+      const response = await apiRequest('POST', '/api/messages', {
+        receiverId: event?.hostId,
+        content: message
+      });
+      return await response.json();
+    },
+    onSuccess: () => {
+      setMessageText('');
+      toast({ title: "Message sent!", description: "Your comment has been added to the discussion." });
+    },
+    onError: () => {
+      toast({ 
+        title: "Failed to send message", 
+        description: "Please try again.",
+        variant: "destructive" 
+      });
+    },
+  });
+
+  const handleSendMessage = () => {
+    if (messageText.trim()) {
+      sendMessageMutation.mutate(messageText.trim());
+    }
+  };
+
+  const handleRequestToJoin = () => {
+    if (event && !hasApplied) {
+      requestToJoinMutation.mutate(event.id);
+    }
+  };
 
   // Countdown timer
   useEffect(() => {
@@ -417,10 +486,24 @@ export default function EventDetailsPage() {
               <input
                 type="text"
                 placeholder="Add a comment..."
-                className="w-full px-4 py-2 bg-unalon-50 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-unalon-accent-400"
+                value={messageText}
+                onChange={(e) => setMessageText(e.target.value)}
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter') {
+                    handleSendMessage();
+                  }
+                }}
+                disabled={sendMessageMutation.isPending}
+                className="w-full px-4 py-2 bg-unalon-50 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-unalon-accent-400 disabled:opacity-50"
               />
-              <button className="absolute right-2 top-1/2 transform -translate-y-1/2 text-unalon-accent-500 hover:text-unalon-accent-600">
-                <span className="material-icons text-sm">send</span>
+              <button 
+                onClick={handleSendMessage}
+                disabled={!messageText.trim() || sendMessageMutation.isPending}
+                className="absolute right-2 top-1/2 transform -translate-y-1/2 text-unalon-accent-500 hover:text-unalon-accent-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <span className="material-icons text-sm">
+                  {sendMessageMutation.isPending ? 'hourglass_empty' : 'send'}
+                </span>
               </button>
             </div>
           </div>
@@ -431,18 +514,14 @@ export default function EventDetailsPage() {
       <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-unalon-200 p-4 space-y-3">
           <button 
             className={`w-full py-3 rounded-xl font-medium transition-colors ${
-              hasApplied 
+              hasApplied || requestToJoinMutation.isPending
                 ? 'bg-unalon-accent-400 text-white cursor-not-allowed' 
                 : 'bg-unalon-accent-500 text-white hover:bg-unalon-accent-600'
             }`}
-            onClick={() => {
-              if (!hasApplied) {
-                setHasApplied(true);
-              }
-            }}
-            disabled={hasApplied}
+            onClick={handleRequestToJoin}
+            disabled={hasApplied || requestToJoinMutation.isPending}
           >
-            {hasApplied ? 'Applied' : 'Apply to Join'}
+            {requestToJoinMutation.isPending ? 'Sending...' : hasApplied ? 'Requested' : 'Request to Join'}
           </button>
           <div className="flex space-x-3">
             <button 
