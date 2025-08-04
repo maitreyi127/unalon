@@ -27,6 +27,7 @@ export default function HomePage() {
   const [distanceFilter, setDistanceFilter] = useState<string>('');
   const [locationFilter, setLocationFilter] = useState<string>('');
   const [showAttendeesDropdown, setShowAttendeesDropdown] = useState<string | null>(null);
+  const [requestedActivities, setRequestedActivities] = useState<Set<string>>(new Set());
 
   const { data: activities = [], isLoading } = useQuery<ActivityWithHost[]>({
     queryKey: ['/api/activities'],
@@ -1130,16 +1131,30 @@ export default function HomePage() {
       const response = await apiRequest('POST', `/api/activities/${activityId}/request`);
       return await response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data, activityId) => {
+      // Mark this activity as requested locally
+      setRequestedActivities(prev => {
+        const newSet = new Set(prev);
+        newSet.add(activityId);
+        return newSet;
+      });
       // Invalidate activities cache to refresh request status
       queryClient.invalidateQueries({ queryKey: ['/api/activities'] });
       toast({ title: "Request sent!", description: "The host will review your request." });
     },
-    onError: (error: any) => {
-      // Don't show error toast for "already participating" cases
+    onError: (error: any, activityId) => {
       const errorMessage = error.message || "Could not send request";
-      if (!errorMessage.toLowerCase().includes("already participating") && 
-          !errorMessage.toLowerCase().includes("already")) {
+      
+      // If already participating, still mark as "requested" in UI
+      if (errorMessage.toLowerCase().includes("already participating") || 
+          errorMessage.toLowerCase().includes("already")) {
+        setRequestedActivities(prev => {
+          const newSet = new Set(prev);
+          newSet.add(activityId);
+          return newSet;
+        });
+        toast({ title: "Already joined!", description: "You're already part of this activity." });
+      } else {
         toast({ 
           title: "Request failed", 
           description: errorMessage,
@@ -1150,7 +1165,16 @@ export default function HomePage() {
   });
 
   const handleRequestToJoin = (activityId: string) => {
+    // Check if already requested
+    if (requestedActivities.has(activityId)) {
+      return;
+    }
     requestToJoinMutation.mutate(activityId);
+  };
+
+  // Helper function to check if an activity has been requested
+  const isActivityRequested = (activity: ActivityWithHost) => {
+    return activity.userRequested || requestedActivities.has(activity.id);
   };
 
   const handleHostClick = (host: User) => {
@@ -1494,14 +1518,14 @@ export default function HomePage() {
                 e.stopPropagation();
                 handleRequestToJoin(activity.id);
               }}
-              disabled={activity.userRequested || requestToJoinMutation.isPending}
+              disabled={isActivityRequested(activity) || requestToJoinMutation.isPending}
               className={`w-full py-3 rounded-xl font-medium transition-all duration-300 ${
-                activity.userRequested
-                  ? 'bg-unalon-accent-500 text-white cursor-not-allowed'
+                isActivityRequested(activity)
+                  ? 'bg-unalon-400 text-white cursor-not-allowed'
                   : 'bg-unalon-accent-500 text-white hover:bg-unalon-accent-600 active:scale-95'
               }`}
             >
-              {requestToJoinMutation.isPending ? 'Sending...' : (activity.userRequested ? 'Requested' : 'Request to Join')}
+              {requestToJoinMutation.isPending ? 'Sending...' : (isActivityRequested(activity) ? 'Requested' : 'Request to Join')}
             </button>
           </div>
         )))

@@ -173,17 +173,22 @@ export default function EventDetailsPage() {
       return await response.json();
     },
     onSuccess: () => {
+      // Mark as applied locally
+      setHasApplied(true);
       // Invalidate activities cache to refresh request status
       queryClient.invalidateQueries({ queryKey: ['/api/activities'] });
       queryClient.invalidateQueries({ queryKey: ['event', eventId] });
-      setHasApplied(true);
       toast({ title: "Request sent!", description: "The host will review your request." });
     },
     onError: (error: any) => {
-      // Don't show error toast for "already participating" cases
       const errorMessage = error.message || "Could not send request";
-      if (!errorMessage.toLowerCase().includes("already participating") && 
-          !errorMessage.toLowerCase().includes("already")) {
+      
+      // If already participating, still mark as "applied" in UI
+      if (errorMessage.toLowerCase().includes("already participating") || 
+          errorMessage.toLowerCase().includes("already")) {
+        setHasApplied(true);
+        toast({ title: "Already joined!", description: "You're already part of this activity." });
+      } else {
         toast({ 
           title: "Request failed", 
           description: errorMessage,
