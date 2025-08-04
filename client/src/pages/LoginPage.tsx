@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { clearRequestedActivities } from '@/lib/requestedActivities';
 
 export default function LoginPage() {
   const [isLogin, setIsLogin] = useState(true);
@@ -10,6 +11,11 @@ export default function LoginPage() {
   const [username, setUsername] = useState('');
   const { login } = useAuth();
   const { toast } = useToast();
+
+  // Clear requested activities when user comes to login page
+  useEffect(() => {
+    clearRequestedActivities();
+  }, []);
 
   const handleSubmit = async () => {
     try {
