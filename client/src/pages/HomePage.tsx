@@ -12,7 +12,7 @@ interface ActivityWithHost extends Activity {
 }
 
 type FilterType = 'hobbies' | 'filter' | 'sort';
-type HobbyType = 'reading' | 'studying' | 'coffee' | 'sports' | 'music' | 'art' | 'food' | 'travel';
+type HobbyType = 'hiking' | 'studying' | 'coffee' | 'sports' | 'photography' | 'art' | 'food' | 'travel';
 type FilterOption = 'today' | 'tomorrow' | 'week' | 'distance' | 'location';
 type SortOption = 'date' | 'popularity' | 'spots';
 
@@ -892,43 +892,42 @@ export default function HomePage() {
           travel: ['travel', 'hiking', 'adventure', 'explore', 'trip']
         };
         
-        const keywords = hobbyKeywords[selectedHobby];
+        const keywords = hobbyKeywords[selectedHobby] || [];
         const activityText = `${activity.title} ${activity.description}`.toLowerCase();
         
         // Check if the activity has the selected hobby in its vibes array
         let hasHobbyVibe = false;
         
         if (activity.vibes && activity.vibes.length > 0) {
-          // For Reading and Music, we need to be more inclusive with the matching
-          if (selectedHobby === 'reading') {
+          // For Hiking and Photography, we need to be more inclusive with the matching
+          if (selectedHobby === 'hiking') {
             hasHobbyVibe = activity.vibes.some(vibe => {
               const vibeText = vibe.toLowerCase();
-              return vibeText === 'reading' || 
-                     vibe === 'Reading' || 
-                     vibeText.includes('reading') || 
-                     vibeText.includes('book') || 
-                     vibeText.includes('literary') || 
-                     vibeText.includes('poetry') || 
-                     vibeText.includes('novel');
+              return vibeText === 'hiking' || 
+                     vibe === 'Hiking' || 
+                     vibeText.includes('hiking') || 
+                     vibeText.includes('outdoor') || 
+                     vibeText.includes('trail') || 
+                     vibeText.includes('nature') || 
+                     vibeText.includes('adventure');
             });
             if (hasHobbyVibe) {
-              console.log('Reading match found for', activity.title, 'with vibes', activity.vibes);
+              console.log('Hiking match found for', activity.title, 'with vibes', activity.vibes);
             }
-          } else if (selectedHobby === 'music') {
+          } else if (selectedHobby === 'photography') {
             hasHobbyVibe = activity.vibes.some(vibe => {
               const vibeText = vibe.toLowerCase();
-              return vibeText === 'music' || 
-                     vibe === 'Music' || 
-                     vibeText.includes('music') || 
-                     vibeText.includes('jazz') || 
-                     vibeText.includes('band') || 
-                     vibeText.includes('guitar') ||
-                     vibeText.includes('song') ||
-                     vibeText.includes('hip-hop') ||
-                     vibeText.includes('karaoke');
+              return vibeText === 'photography' || 
+                     vibe === 'Photography' || 
+                     vibeText.includes('photography') || 
+                     vibeText.includes('photo') || 
+                     vibeText.includes('camera') || 
+                     vibeText.includes('creative') ||
+                     vibeText.includes('visual') ||
+                     vibeText.includes('artistic');
             });
             if (hasHobbyVibe) {
-              console.log('Music match found for', activity.title, 'with vibes', activity.vibes);
+              console.log('Photography match found for', activity.title, 'with vibes', activity.vibes);
             }
           } else if (selectedHobby === 'coffee') {
             hasHobbyVibe = activity.vibes.some(vibe => {
@@ -958,7 +957,7 @@ export default function HomePage() {
         }
         
         // Check if any keyword matches
-        const keywordMatch = keywords.some(keyword => activityText.includes(keyword));
+        const keywordMatch = keywords.some((keyword: string) => activityText.includes(keyword));
         if (keywordMatch) {
           console.log('Keyword match found for', activity.title);
         }
@@ -1026,14 +1025,14 @@ export default function HomePage() {
       if (!newHobby) return true;
       
       const hobbyKeywords = {
-        reading: ['book', 'reading', 'study', 'library', 'cafe', 'literary', 'poetry', 'novel', 'literature'],
+        hiking: ['hiking', 'trail', 'mountain', 'nature', 'outdoor', 'walk', 'adventure', 'trekking', 'wilderness'],
         studying: ['study', 'academic', 'library', 'cafe', 'coffee'],
         coffee: ['coffee', 'cafe', 'roastery', 'espresso'],
         sports: ['sport', 'fitness', 'gym', 'running', 'basketball'],
-        music: ['music', 'concert', 'band', 'guitar', 'piano', 'jazz', 'karaoke', 'song', 'singing'],
+        photography: ['photography', 'photo', 'camera', 'picture', 'image', 'visual', 'portrait', 'landscape'],
         art: ['art', 'painting', 'gallery', 'museum', 'creative'],
         food: ['food', 'restaurant', 'cooking', 'dining', 'lunch'],
-        travel: ['travel', 'hiking', 'adventure', 'explore', 'trip']
+        travel: ['travel', 'adventure', 'explore', 'trip']
       };
       
       const keywords = hobbyKeywords[newHobby];
@@ -1045,36 +1044,35 @@ export default function HomePage() {
       if (activity.vibes && activity.vibes.length > 0) {
         console.log(`Checking vibes for ${activity.title}:`, activity.vibes);
         
-        // For Reading and Music, we need to be more inclusive with the matching
-        if (newHobby === 'reading') {
+        // For Hiking and Photography, we need to be more inclusive with the matching
+        if (newHobby === 'hiking') {
           hasHobbyVibe = activity.vibes.some(vibe => {
             const vibeText = vibe.toLowerCase();
-            return vibeText === 'reading' || 
-                   vibe === 'Reading' || 
-                   vibeText.includes('reading') || 
-                   vibeText.includes('book') || 
-                   vibeText.includes('literary') || 
-                   vibeText.includes('poetry') || 
-                   vibeText.includes('novel');
+            return vibeText === 'hiking' || 
+                   vibe === 'Hiking' || 
+                   vibeText.includes('hiking') || 
+                   vibeText.includes('outdoor') || 
+                   vibeText.includes('trail') || 
+                   vibeText.includes('nature') || 
+                   vibeText.includes('adventure');
           });
           if (hasHobbyVibe) {
-            console.log(`Reading match found for ${activity.title} with vibes`, activity.vibes);
+            console.log(`Hiking match found for ${activity.title} with vibes`, activity.vibes);
           }
-        } else if (newHobby === 'music') {
+        } else if (newHobby === 'photography') {
           hasHobbyVibe = activity.vibes.some(vibe => {
             const vibeText = vibe.toLowerCase();
-            return vibeText === 'music' || 
-                   vibe === 'Music' || 
-                   vibeText.includes('music') || 
-                   vibeText.includes('jazz') || 
-                   vibeText.includes('band') || 
-                   vibeText.includes('guitar') ||
-                   vibeText.includes('song') ||
-                   vibeText.includes('hip-hop') ||
-                   vibeText.includes('karaoke');
+            return vibeText === 'photography' || 
+                   vibe === 'Photography' || 
+                   vibeText.includes('photography') || 
+                   vibeText.includes('photo') || 
+                   vibeText.includes('camera') || 
+                   vibeText.includes('creative') ||
+                   vibeText.includes('visual') ||
+                   vibeText.includes('artistic');
           });
           if (hasHobbyVibe) {
-            console.log(`Music match found for ${activity.title} with vibes`, activity.vibes);
+            console.log(`Photography match found for ${activity.title} with vibes`, activity.vibes);
           }
         } else if (newHobby === 'coffee') {
           hasHobbyVibe = activity.vibes.some(vibe => {
@@ -1243,14 +1241,14 @@ export default function HomePage() {
       {/* Filter Buttons */}
       <div className="flex space-x-2 mb-6 overflow-x-auto pb-2 scrollbar-hide">
         <button 
-          onClick={() => handleHobbyClick('reading')}
+          onClick={() => handleHobbyClick('hiking')}
           className={`px-4 py-2 rounded-full whitespace-nowrap transition-all duration-300 cubic-bezier(0.4, 0, 0.2, 1) border hover:scale-105 active:scale-95 ${
-            selectedHobby === 'reading' 
+            selectedHobby === 'hiking' 
               ? 'bg-unalon-500 text-white border-unalon-500' 
               : 'bg-white text-unalon-700 border-unalon-300 hover:bg-unalon-100'
           }`}
         >
-          📚 Reading
+          🥾 Hiking
         </button>
         <button 
           onClick={() => handleHobbyClick('coffee')}
@@ -1263,14 +1261,14 @@ export default function HomePage() {
           ☕ Coffee
         </button>
         <button 
-          onClick={() => handleHobbyClick('music')}
+          onClick={() => handleHobbyClick('photography')}
           className={`px-4 py-2 rounded-full whitespace-nowrap transition-all duration-300 cubic-bezier(0.4, 0, 0.2, 1) border hover:scale-105 active:scale-95 ${
-            selectedHobby === 'music' 
+            selectedHobby === 'photography' 
               ? 'bg-unalon-500 text-white border-unalon-500' 
               : 'bg-white text-unalon-700 border-unalon-300 hover:bg-unalon-100'
           }`}
         >
-          🎵 Music
+          📸 Photography
         </button>
         <button 
           onClick={() => handleFilterClick('filter')}
@@ -1299,7 +1297,7 @@ export default function HomePage() {
       {activeFilter === 'hobbies' && (
         <div className="mb-4 p-4 bg-white rounded-2xl shadow-lg border border-unalon-200">
           <div className="grid grid-cols-2 gap-2">
-            {(['reading', 'studying', 'coffee', 'sports', 'music', 'art', 'food', 'travel'] as HobbyType[]).map((hobby) => (
+            {(['hiking', 'studying', 'coffee', 'sports', 'photography', 'art', 'food', 'travel'] as HobbyType[]).map((hobby) => (
               <button
                 key={hobby}
                 onClick={() => handleHobbyClick(hobby)}
