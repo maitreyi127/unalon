@@ -61,7 +61,7 @@ export class MemStorage implements IStorage {
         name: "Sarah",
         age: 28,
         location: "San Francisco",
-        avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=400",
+        avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=400",
         unalonScore: 92,
         interests: ["Board Games", "Social", "Fun"],
         favoriteQuote: "Life is more fun when you share it with others.",
