@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import type { Activity, User } from '@shared/schema';
+import { addRequestedActivity, isActivityRequested as checkActivityRequested } from '@/lib/requestedActivities';
 
 interface ActivityWithHost extends Activity {
   host: User | null;
@@ -163,8 +164,10 @@ export default function EventDetailsPage() {
 
   // Check if user has already requested to join this activity
   useEffect(() => {
-    setHasApplied(event?.userRequested ?? false);
-  }, [event?.userRequested]);
+    if (event) {
+      setHasApplied(event.userRequested || checkActivityRequested(event.id));
+    }
+  }, [event?.userRequested, event?.id]);
 
   // Request to join mutation
   const requestToJoinMutation = useMutation({
@@ -172,20 +175,22 @@ export default function EventDetailsPage() {
       const response = await apiRequest('POST', `/api/activities/${activityId}/request`);
       return await response.json();
     },
-    onSuccess: () => {
-      // Mark as applied locally
+    onSuccess: (data, activityId) => {
+      // Mark as applied in localStorage and local state
+      addRequestedActivity(activityId);
       setHasApplied(true);
       // Invalidate activities cache to refresh request status
       queryClient.invalidateQueries({ queryKey: ['/api/activities'] });
       queryClient.invalidateQueries({ queryKey: ['event', eventId] });
       toast({ title: "Request sent!", description: "The host will review your request." });
     },
-    onError: (error: any) => {
+    onError: (error: any, activityId) => {
       const errorMessage = error.message || "Could not send request";
       
       // If already participating, still mark as "applied" in UI
       if (errorMessage.toLowerCase().includes("already participating") || 
           errorMessage.toLowerCase().includes("already")) {
+        addRequestedActivity(activityId);
         setHasApplied(true);
         toast({ title: "Already joined!", description: "You're already part of this activity." });
       } else {

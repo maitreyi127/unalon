@@ -3,8 +3,9 @@ import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import { useSearch } from '@/context/SearchContext';
 import { useLocation } from 'wouter';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Activity, User } from '@shared/schema';
+import { getRequestedActivities, addRequestedActivity, isActivityRequested as checkActivityRequested } from '@/lib/requestedActivities';
 
 interface ActivityWithHost extends Activity {
   host: User | null;
@@ -28,6 +29,11 @@ export default function HomePage() {
   const [locationFilter, setLocationFilter] = useState<string>('');
   const [showAttendeesDropdown, setShowAttendeesDropdown] = useState<string | null>(null);
   const [requestedActivities, setRequestedActivities] = useState<Set<string>>(new Set());
+
+  // Load requested activities from localStorage on mount
+  useEffect(() => {
+    setRequestedActivities(getRequestedActivities());
+  }, []);
 
   const { data: activities = [], isLoading } = useQuery<ActivityWithHost[]>({
     queryKey: ['/api/activities'],
@@ -1132,12 +1138,9 @@ export default function HomePage() {
       return await response.json();
     },
     onSuccess: (data, activityId) => {
-      // Mark this activity as requested locally
-      setRequestedActivities(prev => {
-        const newSet = new Set(prev);
-        newSet.add(activityId);
-        return newSet;
-      });
+      // Mark this activity as requested in localStorage and local state
+      addRequestedActivity(activityId);
+      setRequestedActivities(getRequestedActivities());
       // Invalidate activities cache to refresh request status
       queryClient.invalidateQueries({ queryKey: ['/api/activities'] });
       toast({ title: "Request sent!", description: "The host will review your request." });
@@ -1148,11 +1151,8 @@ export default function HomePage() {
       // If already participating, still mark as "requested" in UI
       if (errorMessage.toLowerCase().includes("already participating") || 
           errorMessage.toLowerCase().includes("already")) {
-        setRequestedActivities(prev => {
-          const newSet = new Set(prev);
-          newSet.add(activityId);
-          return newSet;
-        });
+        addRequestedActivity(activityId);
+        setRequestedActivities(getRequestedActivities());
         toast({ title: "Already joined!", description: "You're already part of this activity." });
       } else {
         toast({ 
@@ -1166,7 +1166,7 @@ export default function HomePage() {
 
   const handleRequestToJoin = (activityId: string) => {
     // Check if already requested
-    if (requestedActivities.has(activityId)) {
+    if (checkActivityRequested(activityId)) {
       return;
     }
     requestToJoinMutation.mutate(activityId);
@@ -1174,7 +1174,7 @@ export default function HomePage() {
 
   // Helper function to check if an activity has been requested
   const isActivityRequested = (activity: ActivityWithHost) => {
-    return activity.userRequested || requestedActivities.has(activity.id);
+    return activity.userRequested || checkActivityRequested(activity.id);
   };
 
   const handleHostClick = (host: User) => {
