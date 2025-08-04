@@ -1490,7 +1490,7 @@ export default function HomePage() {
                 
                 {/* Attendees Dropdown */}
                 {showAttendeesDropdown === activity.id && (
-                  <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-xl shadow-lg border border-unalon-200 z-10">
+                  <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-xl shadow-lg border border-unalon-200 z-50">
                     <div className="p-3">
                       <h4 className="text-sm font-medium text-unalon-700 mb-2">Attendees</h4>
                       <div className="space-y-2">
