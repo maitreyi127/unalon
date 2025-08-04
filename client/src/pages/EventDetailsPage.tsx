@@ -153,7 +153,7 @@ export default function EventDetailsPage() {
   // Try to fetch from API first, fallback to sample data
   const { data: apiEvent, isLoading, error } = useQuery({
     queryKey: ['event', eventId],
-    queryFn: () => apiRequest<ActivityWithHost>(`/activities/${eventId}`),
+    queryFn: () => apiRequest<ActivityWithHost>(`/api/activities/${eventId}`),
     enabled: !!eventId && !eventFromUrl, // Skip API call if we have URL data
     retry: false
   });
@@ -163,9 +163,7 @@ export default function EventDetailsPage() {
 
   // Check if user has already requested to join this activity
   useEffect(() => {
-    if (event?.userRequested) {
-      setHasApplied(true);
-    }
+    setHasApplied(event?.userRequested ?? false);
   }, [event?.userRequested]);
 
   // Request to join mutation
@@ -175,6 +173,9 @@ export default function EventDetailsPage() {
       return await response.json();
     },
     onSuccess: () => {
+      // Invalidate activities cache to refresh request status
+      queryClient.invalidateQueries({ queryKey: ['/api/activities'] });
+      queryClient.invalidateQueries({ queryKey: ['event', eventId] });
       setHasApplied(true);
       toast({ title: "Request sent!", description: "The host will review your request." });
     },
@@ -221,7 +222,7 @@ export default function EventDetailsPage() {
   };
 
   const handleRequestToJoin = () => {
-    if (event && !hasApplied) {
+    if (event && !hasApplied && !requestToJoinMutation.isPending) {
       requestToJoinMutation.mutate(event.id);
     }
   };

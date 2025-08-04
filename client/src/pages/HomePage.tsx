@@ -1125,25 +1125,17 @@ export default function HomePage() {
     setActiveFilter(null);
   };
 
-  const [requestedActivities, setRequestedActivities] = useState<Set<string>>(new Set());
-
   const requestToJoinMutation = useMutation({
     mutationFn: async (activityId: string) => {
       const response = await apiRequest('POST', `/api/activities/${activityId}/request`);
       return await response.json();
     },
-    onSuccess: (_, activityId) => {
-      // State is already updated in handleRequestToJoin, just show success toast
+    onSuccess: () => {
+      // Invalidate activities cache to refresh request status
+      queryClient.invalidateQueries({ queryKey: ['/api/activities'] });
       toast({ title: "Request sent!", description: "The host will review your request." });
     },
     onError: (error: any) => {
-      // If request fails, remove from requested activities
-      setRequestedActivities(prev => {
-        const newSet = new Set(Array.from(prev));
-        newSet.delete(error.activityId || 'unknown');
-        return newSet;
-      });
-      
       // Don't show error toast for "already participating" cases
       const errorMessage = error.message || "Could not send request";
       if (!errorMessage.toLowerCase().includes("already participating") && 
@@ -1158,10 +1150,6 @@ export default function HomePage() {
   });
 
   const handleRequestToJoin = (activityId: string) => {
-    // Immediately update local state to show "Requested"
-    setRequestedActivities(prev => new Set(Array.from(prev).concat(activityId)));
-    
-    // Call the mutation to actually send the request
     requestToJoinMutation.mutate(activityId);
   };
 
@@ -1506,14 +1494,14 @@ export default function HomePage() {
                 e.stopPropagation();
                 handleRequestToJoin(activity.id);
               }}
-              disabled={requestedActivities.has(activity.id) || (activity.userRequested ?? false)}
+              disabled={activity.userRequested || requestToJoinMutation.isPending}
               className={`w-full py-3 rounded-xl font-medium transition-all duration-300 ${
-                requestedActivities.has(activity.id) || (activity.userRequested ?? false)
+                activity.userRequested
                   ? 'bg-unalon-accent-500 text-white cursor-not-allowed'
                   : 'bg-unalon-accent-500 text-white hover:bg-unalon-accent-600 active:scale-95'
               }`}
             >
-              {requestedActivities.has(activity.id) || (activity.userRequested ?? false) ? 'Requested' : 'Request to Join'}
+              {requestToJoinMutation.isPending ? 'Sending...' : (activity.userRequested ? 'Requested' : 'Request to Join')}
             </button>
           </div>
         )))
