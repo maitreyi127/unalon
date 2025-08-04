@@ -66,18 +66,6 @@ export default function LoginPage() {
           >
             Continue as Ethan
           </button>
-          <button
-            onClick={() => handleDemoLogin('sarah@example.com')}
-            className="w-full h-14 bg-unalon-accent-400 text-white rounded-2xl font-semibold text-base transition-all duration-200 active:scale-95 shadow-lg"
-          >
-            Continue as Sarah
-          </button>
-          <button
-            onClick={() => handleDemoLogin('marcus@example.com')}
-            className="w-full h-14 bg-unalon-700 text-white rounded-2xl font-semibold text-base transition-all duration-200 active:scale-95 shadow-lg"
-          >
-            Continue as Marcus
-          </button>
         </div>
         
         <p className="text-unalon-500 text-xs text-center pt-2">
