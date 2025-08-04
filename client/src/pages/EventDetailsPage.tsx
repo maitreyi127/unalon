@@ -3,7 +3,7 @@ import { useLocation } from 'wouter';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
-import type { Activity, User } from '@shared/schema';
+import type { Activity, User, Message } from '@shared/schema';
 import { addRequestedActivity, isActivityRequested as checkActivityRequested } from '@/lib/requestedActivities';
 
 interface ActivityWithHost extends Activity {
@@ -17,6 +17,9 @@ export default function EventDetailsPage() {
   const [messageText, setMessageText] = useState('');
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // Get current user for discussion
+  const { data: currentUser } = useQuery<{ user: User }>({ queryKey: ['/api/me'] });
   
   // Get event ID and data from URL
   const urlParts = window.location.pathname.split('/');
@@ -154,7 +157,10 @@ export default function EventDetailsPage() {
   // Try to fetch from API first, fallback to sample data
   const { data: apiEvent, isLoading, error } = useQuery({
     queryKey: ['event', eventId],
-    queryFn: () => apiRequest<ActivityWithHost>(`/api/activities/${eventId}`),
+    queryFn: async () => {
+      const response = await apiRequest('GET', `/api/activities/${eventId}`);
+      return await response.json() as ActivityWithHost;
+    },
     enabled: !!eventId && !eventFromUrl, // Skip API call if we have URL data
     retry: false
   });
@@ -203,6 +209,17 @@ export default function EventDetailsPage() {
     },
   });
 
+  // Query to fetch discussion messages
+  const { data: discussionMessages = [], refetch: refetchMessages } = useQuery<Message[]>({
+    queryKey: ['discussion', eventId, event?.hostId],
+    queryFn: async () => {
+      if (!event?.hostId) return [];
+      const response = await apiRequest('GET', `/api/messages/${event.hostId}`);
+      return await response.json() as Message[];
+    },
+    enabled: !!event?.hostId
+  });
+
   // Send message mutation
   const sendMessageMutation = useMutation({
     mutationFn: async (message: string) => {
@@ -214,6 +231,8 @@ export default function EventDetailsPage() {
     },
     onSuccess: () => {
       setMessageText('');
+      // Refetch messages to show the new message
+      refetchMessages();
       toast({ title: "Message sent!", description: "Your comment has been added to the discussion." });
     },
     onError: () => {
@@ -436,62 +455,52 @@ export default function EventDetailsPage() {
         <div>
           <h3 className="font-semibold text-unalon-900 mb-3">Discussion</h3>
           <div className="space-y-3">
-            <div className="flex items-start space-x-3">
-              <img
-                src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face"
-                alt="Sophia"
-                className="w-8 h-8 rounded-full object-cover"
-              />
-              <div>
-                <p className="text-sm font-medium text-unalon-900">Sophia</p>
-                <p className="text-sm text-unalon-600">This sounds amazing! Can't wait to join! 🎉</p>
-                <p className="text-xs text-unalon-500">2d ago</p>
+            {discussionMessages.length > 0 ? (
+              discussionMessages.map((message) => {
+                const isCurrentUser = message.senderId === currentUser?.user?.id;
+                const displayUser = isCurrentUser ? currentUser?.user : event?.host;
+                
+                return (
+                  <div key={message.id} className="flex items-start space-x-3">
+                    <img
+                      src={displayUser?.avatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face'}
+                      alt={displayUser?.name || 'User'}
+                      className="w-8 h-8 rounded-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.src = 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face';
+                      }}
+                    />
+                    <div>
+                      <p className="text-sm font-medium text-unalon-900">{displayUser?.name || 'Unknown User'}</p>
+                      <p className="text-sm text-unalon-600">{message.content}</p>
+                      <p className="text-xs text-unalon-500">
+                        {message.timestamp ? new Date(message.timestamp).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          hour: 'numeric',
+                          minute: '2-digit'
+                        }) : 'Just now'}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-unalon-500 text-sm">No messages yet. Be the first to start the discussion!</p>
               </div>
-            </div>
-            <div className="flex items-start space-x-3">
-              <img
-                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face"
-                alt="David"
-                className="w-8 h-8 rounded-full object-cover"
-              />
-              <div>
-                <p className="text-sm font-medium text-unalon-900">David</p>
-                <p className="text-sm text-unalon-600">Looking forward to meeting everyone there!</p>
-                <p className="text-xs text-unalon-500">1d ago</p>
-              </div>
-            </div>
-            <div className="flex items-start space-x-3">
-              <img
-                src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face"
-                alt="Emma"
-                className="w-8 h-8 rounded-full object-cover"
-              />
-              <div>
-                <p className="text-sm font-medium text-unalon-900">Emma</p>
-                <p className="text-sm text-unalon-600">Perfect timing! I've been looking for something like this.</p>
-                <p className="text-xs text-unalon-500">5h ago</p>
-              </div>
-            </div>
-            <div className="flex items-start space-x-3">
-              <img
-                src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face"
-                alt="Sarah"
-                className="w-8 h-8 rounded-full object-cover"
-              />
-              <div>
-                <p className="text-sm font-medium text-unalon-900">Sarah</p>
-                <p className="text-sm text-unalon-600">Count me in! This is exactly what I needed.</p>
-                <p className="text-xs text-unalon-500">3h ago</p>
-              </div>
-            </div>
+            )}
           </div>
           
           {/* Comment Input */}
           <div className="flex items-center space-x-3 pt-4 border-t border-unalon-100">
             <img
-              src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"
+              src={currentUser?.user?.avatar || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face'}
               alt="You"
               className="w-8 h-8 rounded-full object-cover"
+              onError={(e) => {
+                e.currentTarget.src = 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face';
+              }}
             />
             <div className="flex-1 relative">
               <input
