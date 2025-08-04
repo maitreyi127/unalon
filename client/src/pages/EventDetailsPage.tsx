@@ -166,8 +166,8 @@ export default function EventDetailsPage() {
     retry: false
   });
 
-  // Priority: URL data > API data (no fallback to generated sample data to ensure consistency)
-  const event = eventFromUrl || apiEvent;
+  // Priority: URL data > API data > generated sample data
+  const event = eventFromUrl || apiEvent || (eventId ? generateSampleEvent(eventId) : null);
 
   // Check if user has already requested to join this activity
   useEffect(() => {
@@ -301,14 +301,11 @@ export default function EventDetailsPage() {
     );
   }
 
-  // Show loading state while fetching from API
-  if (isLoading) {
+  // Show loading state only if we're fetching from API
+  if (isLoading && !event) {
     return (
       <div className="max-w-md mx-auto bg-white min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-4xl font-black text-black mb-2 unalon-logo">unalon</h2>
-          <p className="text-gray-600">Loading event details...</p>
-        </div>
+        <div className="text-unalon-600">Loading event details...</div>
       </div>
     );
   }
@@ -317,17 +314,7 @@ export default function EventDetailsPage() {
   if (!event) {
     return (
       <div className="max-w-md mx-auto bg-white min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <span className="material-icons text-6xl text-unalon-300 mb-4">event_busy</span>
-          <h3 className="text-lg font-medium text-unalon-600 mb-2">Event not found</h3>
-          <p className="text-sm text-unalon-500 mb-4">This event may have been removed or doesn't exist.</p>
-          <button 
-            onClick={() => setLocation('/')}
-            className="bg-unalon-600 text-white px-4 py-2 rounded-lg hover:bg-unalon-700 transition-colors"
-          >
-            Back to Home
-          </button>
-        </div>
+        <div className="text-unalon-600">Event not found</div>
       </div>
     );
   }
