@@ -243,12 +243,13 @@ export class MemStorage implements IStorage {
     const activities = Array.from(this.activities.values()).sort((a, b) => a.datetime.getTime() - b.datetime.getTime());
     
     if (userId) {
-      // Check if user has requested each activity
+      // Check if user has requested each activity OR is already participating
       return Promise.all(activities.map(async (activity) => {
         const request = await this.getUserActivityRequest(activity.id, userId);
+        const isParticipating = activity.hostId === userId || activity.participantIds?.includes(userId);
         return {
           ...activity,
-          userRequested: !!request
+          userRequested: !!request || isParticipating
         };
       }));
     }
