@@ -805,8 +805,8 @@ export default function HomePage() {
     }
   ];
 
-  // Use API activities if available, otherwise use sample activities
-  const displayActivities = apiActivities.length > 0 ? apiActivities : sampleActivities;
+  // Always use API activities to ensure consistency with event details page
+  const displayActivities = apiActivities;
   
   // Log all activities with their vibes for debugging
   console.log('All available activities:');
@@ -1376,7 +1376,12 @@ export default function HomePage() {
 
               {/* Activities List */}
         <div className="space-y-4">
-          {filteredAndSortedActivities.length === 0 ? (
+          {isLoading ? (
+            <div className="bg-white rounded-2xl p-6 border border-unalon-200 shadow-sm text-center">
+              <h3 className="text-lg font-semibold text-unalon-700 mb-2">Loading activities...</h3>
+              <p className="text-unalon-600">Finding amazing activities for you</p>
+            </div>
+          ) : filteredAndSortedActivities.length === 0 ? (
             <div className="bg-white rounded-2xl p-6 border border-unalon-200 shadow-sm text-center">
               <h3 className="text-lg font-semibold text-unalon-700 mb-2">No activities found</h3>
               <p className="text-unalon-600">Try adjusting your filters or search criteria</p>
