@@ -52,7 +52,7 @@ export default function LoginPage() {
             unalon
           </h1>
           <p className="text-unalon-600 text-sm font-medium tracking-widest uppercase">
-            Never do it alone
+            Never do it alon
           </p>
         </div>
       </div>
