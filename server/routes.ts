@@ -150,16 +150,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Activity not found" });
       }
 
-      // Check if user has requested or is participating
+      // Check if user has requested (not including existing participation)
       const request = await storage.getUserActivityRequest(activityId, userId);
-      const isParticipating = activity.hostId === userId || activity.participantIds?.includes(userId);
 
       // Add host information and request status
       const host = await storage.getUser(activity.hostId);
       const activityWithHost = {
         ...activity,
         host: host ? { ...host, password: undefined } : null,
-        userRequested: !!request || isParticipating
+        userRequested: !!request
       };
 
       res.json(activityWithHost);
