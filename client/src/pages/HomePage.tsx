@@ -1144,11 +1144,16 @@ export default function HomePage() {
         return newSet;
       });
       
-      toast({ 
-        title: "Request failed", 
-        description: error.message || "Could not send request",
-        variant: "destructive" 
-      });
+      // Don't show error toast for "already participating" cases
+      const errorMessage = error.message || "Could not send request";
+      if (!errorMessage.toLowerCase().includes("already participating") && 
+          !errorMessage.toLowerCase().includes("already")) {
+        toast({ 
+          title: "Request failed", 
+          description: errorMessage,
+          variant: "destructive" 
+        });
+      }
     },
   });
 
