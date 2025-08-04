@@ -9,6 +9,7 @@ import { getRequestedActivities, addRequestedActivity, isActivityRequested as ch
 
 interface ActivityWithHost extends Activity {
   host: User | null;
+  participants?: User[];
 }
 
 type FilterType = 'hobbies' | 'filter' | 'sort';
@@ -35,11 +36,11 @@ export default function HomePage() {
     setRequestedActivities(getRequestedActivities());
   }, []);
 
-  const { data: activities = [], isLoading } = useQuery<ActivityWithHost[]>({
+  const { data: apiActivities = [], isLoading } = useQuery<ActivityWithHost[]>({
     queryKey: ['/api/activities'],
   });
 
-  // Sample activities for demonstration (these would normally come from the API)
+  // Use API activities if available, otherwise fallback to sample activities
   const sampleActivities: ActivityWithHost[] = [
     // Reading Category Events
     {
@@ -804,8 +805,8 @@ export default function HomePage() {
     }
   ];
 
-  // Use sample activities if no data from API
-  const displayActivities = activities.length > 0 ? activities : sampleActivities;
+  // Use API activities if available, otherwise use sample activities
+  const displayActivities = apiActivities.length > 0 ? apiActivities : sampleActivities;
   
   // Log all activities with their vibes for debugging
   console.log('All available activities:');
@@ -886,10 +887,12 @@ export default function HomePage() {
           studying: ['study', 'academic', 'library', 'cafe', 'coffee'],
           coffee: ['coffee', 'cafe', 'roastery', 'espresso'],
           sports: ['sport', 'fitness', 'gym', 'running', 'basketball'],
+          hiking: ['hiking', 'adventure', 'outdoor', 'trail', 'mountain'],
+          photography: ['photography', 'photo', 'camera', 'picture', 'image'],
           music: ['music', 'concert', 'band', 'guitar', 'piano', 'jazz', 'karaoke', 'song', 'singing'],
           art: ['art', 'painting', 'gallery', 'museum', 'creative'],
           food: ['food', 'restaurant', 'cooking', 'dining', 'lunch'],
-          travel: ['travel', 'hiking', 'adventure', 'explore', 'trip']
+          travel: ['travel', 'explore', 'trip', 'journey']
         };
         
         const keywords = hobbyKeywords[selectedHobby] || [];

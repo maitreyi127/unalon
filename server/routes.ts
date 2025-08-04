@@ -123,18 +123,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const activities = await storage.getActivities(req.session.userId);
       
-      // Add host information to each activity
-      const activitiesWithHosts = await Promise.all(
+      // Add host and participant information to each activity
+      const activitiesWithDetails = await Promise.all(
         activities.map(async (activity) => {
           const host = await storage.getUser(activity.hostId);
+          const participants = await storage.getParticipantUsers(activity.participantIds || []);
           return {
             ...activity,
             host: host ? { ...host, password: undefined } : null,
+            participants: participants.map(p => ({ ...p, password: undefined })),
           };
         })
       );
 
-      res.json(activitiesWithHosts);
+      res.json(activitiesWithDetails);
     } catch (error) {
       res.status(500).json({ message: "Internal server error" });
     }
@@ -153,15 +155,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check if user has requested (not including existing participation)
       const request = await storage.getUserActivityRequest(activityId, userId);
 
-      // Add host information and request status
+      // Add host, participant information and request status
       const host = await storage.getUser(activity.hostId);
-      const activityWithHost = {
+      const participants = await storage.getParticipantUsers(activity.participantIds || []);
+      const activityWithDetails = {
         ...activity,
         host: host ? { ...host, password: undefined } : null,
+        participants: participants.map(p => ({ ...p, password: undefined })),
         userRequested: !!request
       };
 
-      res.json(activityWithHost);
+      res.json(activityWithDetails);
     } catch (error) {
       res.status(500).json({ message: "Internal server error" });
     }

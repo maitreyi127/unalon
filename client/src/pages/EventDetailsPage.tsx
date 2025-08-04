@@ -8,6 +8,7 @@ import { addRequestedActivity, isActivityRequested as checkActivityRequested } f
 
 interface ActivityWithHost extends Activity {
   host: User | null;
+  participants?: User[];
 }
 
 export default function EventDetailsPage() {
@@ -394,16 +395,35 @@ export default function EventDetailsPage() {
           <h3 className="font-semibold text-unalon-900 mb-3">Attendees</h3>
           <div className="flex items-center space-x-2 mb-2">
             {/* Show first 5 attendees if available */}
-            {event.participantIds?.slice(0, 5).map((participantId, index) => (
-              <div key={participantId} className="w-8 h-8 rounded-full bg-unalon-200 flex items-center justify-center">
-                <span className="text-xs text-unalon-600 font-medium">
-                  {String.fromCharCode(65 + index)} {/* A, B, C, etc. */}
-                </span>
-              </div>
-            ))}
+            {event.participants && event.participants.length > 0 ? (
+              event.participants.slice(0, 5).map((participant) => (
+                <div key={participant.id} className="w-8 h-8 rounded-full bg-unalon-200 overflow-hidden">
+                  <img
+                    src={participant.avatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face'}
+                    alt={participant.name}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                      e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                    }}
+                  />
+                  <div className="w-full h-full bg-unalon-200 flex items-center justify-center text-xs text-unalon-600 font-medium hidden">
+                    {participant.name?.charAt(0) || '?'}
+                  </div>
+                </div>
+              ))
+            ) : (
+              [1, 2, 3].map((i) => (
+                <div key={i} className="w-8 h-8 rounded-full bg-unalon-200 flex items-center justify-center">
+                  <span className="text-xs text-unalon-600 font-medium">
+                    {String.fromCharCode(65 + i)}
+                  </span>
+                </div>
+              ))
+            )}
           </div>
           <p className="text-sm text-unalon-600">
-            {event.participantIds?.length || 0} people applied
+            {event.participants?.length || event.currentParticipants || 0} going
           </p>
         </div>
 
