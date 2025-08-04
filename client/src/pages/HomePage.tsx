@@ -1153,8 +1153,11 @@ export default function HomePage() {
   });
 
   const handleRequestToJoin = (activityId: string) => {
-    // Always update local state to show "Requested"
+    // Immediately update local state to show "Requested"
     setRequestedActivities(prev => new Set(Array.from(prev).concat(activityId)));
+    
+    // Call the mutation to actually send the request
+    requestToJoinMutation.mutate(activityId);
   };
 
   const handleHostClick = (host: User) => {
@@ -1494,7 +1497,10 @@ export default function HomePage() {
             </div>
 
             <button
-              onClick={() => handleRequestToJoin(activity.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleRequestToJoin(activity.id);
+              }}
               disabled={requestedActivities.has(activity.id) || (activity.userRequested ?? false)}
               className={`w-full py-3 rounded-xl font-medium transition-all duration-300 ${
                 requestedActivities.has(activity.id) || (activity.userRequested ?? false)
